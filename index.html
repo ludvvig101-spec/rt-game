@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Resp Rescue League — RCARE-33 Creature-Collecting Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#10231c; --paper:#fff8e6; --paper2:#f3e9c8; --teal:#0d5c4d; --teal2:#083f35;
+  --lime:#b8f135; --lime2:#7ed321; --amber:#ffb703; --coral:#ff6b5e; --sky:#8fe3ff;
+  --red:#e63946; --panel:#123b31; --line:#2a6b58;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Nunito",system-ui,sans-serif; color:#eafff2; min-height:100dvh;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(184,241,53,.16), transparent 60%),
+    radial-gradient(800px 600px at 110% 10%, rgba(143,227,255,.14), transparent 60%),
+    linear-gradient(180deg,#06231d 0%, #04160f 100%);
+  padding:14px 12px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  font-size:16px;line-height:1.5;
+}
+.wrap{max-width:920px;margin:0 auto}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+img,video{max-width:100%}
+.pix{font-family:"Press Start 2P",monospace}
+h1,h2,h3{line-height:1.2}
+.muted{color:#a9d8c2}.small{font-size:.9rem}
+.meta{font-size:12.5px;font-weight:900;color:#0d5c4d}
+.kicker{font-family:"Press Start 2P",monospace;font-size:11px;color:var(--amber);line-height:1.7;margin:0 0 8px;text-transform:uppercase}
+.lede{font-size:16.5px;line-height:1.55;font-weight:700;color:#33463c;margin:0}
+.card .lede,.premise .lede{color:#33463c}
+.sec-title{font-family:"Press Start 2P",monospace;font-size:14px;color:var(--lime);margin:22px 0 12px;line-height:1.6;text-align:center;text-transform:uppercase}
+
+/* ---------- top strip ---------- */
+.strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.strip .badge-count{margin-left:auto;display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
+.bdot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;background:#0a2e25;color:#3f7a66}
+.bdot.on{background:var(--amber);border-color:#ffe08a;color:#5a3b00;box-shadow:0 0 12px rgba(255,183,3,.55)}
+.chipbtn{background:#0a2e25;color:#d9ffe9;border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px}
+.chipbtn:active{transform:translateY(1px)}
+.home-fab{position:fixed;right:14px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);z-index:45;background:var(--lime);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;box-shadow:0 4px 0 var(--ink),0 10px 24px rgba(0,0,0,.45)}
+.home-fab:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.home-fab[hidden]{display:none}
+.foot{margin-top:16px;font-size:12.5px;color:#7fae97;font-weight:600;line-height:1.5;text-align:center}
+
+/* ---------- game frame / battle screen ---------- */
+.frame{background:#02120d;border:3px solid #1d5747;border-radius:22px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 0 0 2px #000;margin-top:6px}
+.screen{position:relative;border-radius:14px;overflow:hidden;min-height:clamp(440px,58vw,540px);background-size:cover;background-position:center 55%}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,18,13,.05),transparent 30%,transparent 78%,rgba(2,18,13,.12));pointer-events:none;z-index:1}
+.platform{position:absolute;width:46%;height:44px;border-radius:50%;background:radial-gradient(ellipse at center, rgba(0,0,0,.28), rgba(0,0,0,0) 70%);z-index:1}
+.plat-enemy{right:2%;top:52%;width:38%}
+.plat-player{left:8%;bottom:3%;width:42%}
+.sprite{position:absolute;z-index:2;filter:drop-shadow(0 14px 10px rgba(0,0,0,.38))}
+.sprite img{width:100%;height:auto;display:block}
+.sprite.enemy{width:32%;max-width:300px;right:3%;top:15%}
+.sprite.player{width:28%;max-width:260px;left:16%;bottom:4%;z-index:3}
+.sprite.trainer{width:13%;max-width:118px;left:1%;bottom:3%;z-index:2}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes lungeP{0%{transform:translate(0,0)}40%{transform:translate(46px,-18px)}100%{transform:translate(0,0)}}
+@keyframes lungeE{0%{transform:translate(0,0)}40%{transform:translate(-46px,14px)}100%{transform:translate(0,0)}}
+.lungeP{animation:lungeP .45s ease}
+.lungeE{animation:lungeE .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .45s ease}
+@keyframes faint{to{transform:translateY(46px);opacity:0}}
+.faint{animation:faint .7s ease forwards}
+.ahead-label{position:absolute;left:12px;top:12px;z-index:4;background:rgba(16,35,28,.88);color:#ffe9a8;border:2px solid var(--amber);border-radius:99px;padding:5px 14px;font-weight:900;font-size:13px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* status cards */
+.status{position:absolute;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;width:min(300px,44%);box-shadow:4px 4px 0 rgba(0,0,0,.35);z-index:3}
+.status.enemy{left:12px;top:12px}
+.status.player{right:12px;bottom:12px}
+.status .nm{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:14.5px;line-height:1.15;flex-wrap:nowrap}
+.status .nm>span:first-child{min-width:0}
+.status.player .nm{font-size:13.5px}
+.status .lv{font-size:11px;color:#5a6b60;font-weight:800;white-space:nowrap}
+.status .sub{font-size:12px;font-weight:800;color:#41534a;margin-top:3px}
+.kind-tag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.03em;border-radius:99px;padding:2px 8px;margin-top:4px;border:1.5px solid;background:#ffe1de;color:#8c1d18;border-color:#e8a49e}
+.kind-tag.treatment{background:#dcffd9;color:#14532d;border-color:#8fd694}
+.barwrap{display:flex;align-items:center;gap:6px;margin-top:5px}
+.barwrap .tag{font-family:"Press Start 2P",monospace;font-size:9px;background:#f4b400;color:#fff;border-radius:4px;padding:3px 5px}
+.bar{flex:1;height:12px;background:#d8d2b8;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#37d67a,#7ed321);transition:width .6s ease}
+.bar>i.mid{background:linear-gradient(90deg,#ffb703,#ffd166)}
+.bar>i.low{background:linear-gradient(90deg,#e63946,#ff6b5e)}
+.serum{margin-top:7px}
+.serum .slabel{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#41534a}
+.gauge{position:relative;height:16px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#eee6c8;margin-top:2px}
+.gauge .zone{position:absolute;top:0;bottom:0;background:#b8e6c8}
+.gauge .needle{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink);border-radius:2px;transition:left .7s ease;box-shadow:0 0 0 1.5px #fff}
+
+/* ---------- text box + menu ---------- */
+.textbox{margin-top:10px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:14px 16px;min-height:86px;font-size:17px;font-weight:700;line-height:1.45;box-shadow:inset 0 0 0 3px var(--paper2)}
+.textbox b,.textbox strong{color:#0d5c4d}
+.textbox .qmeta{font-size:12.5px;font-weight:900;color:#0d5c4d;text-transform:uppercase;letter-spacing:.03em;margin-bottom:5px}
+.textbox .stem{font-weight:900;font-size:18px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.menu.single{grid-template-columns:1fr}
+.menu>*{min-width:0}
+.mbtn{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:12px 14px;text-align:left;font-weight:900;font-size:16px;box-shadow:0 4px 0 var(--ink);transition:transform .06s;min-width:0;overflow-wrap:break-word}
+.mbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.mbtn small{display:block;font-weight:700;font-size:12.5px;color:#5a6b60;margin-top:2px;line-height:1.35}
+.mbtn:disabled{opacity:.45;cursor:not-allowed}
+.mbtn.primary{background:var(--lime)}
+.mbtn.amber{background:#ffe9a8}
+.mbtn .letter{color:#0d5c4d}
+.mbtn .thumb{width:44px;height:38px;object-fit:contain;vertical-align:middle;margin-right:8px}
+.vs-banner{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:7;width:max-content;max-width:88%;pointer-events:none;animation:vsFade 1.7s ease forwards}
+.vs-banner div{text-align:center;font-family:"Press Start 2P",monospace;color:#fff;text-shadow:3px 3px 0 #083f35;line-height:1.7;font-size:clamp(11px,2.6vw,16px);padding:8px 14px;background:rgba(2,18,13,.72);border:2px solid var(--amber);border-radius:14px}
+.vs-banner b{color:var(--lime);font-size:clamp(14px,3.4vw,22px)}
+@keyframes vsFade{0%{opacity:0}14%{opacity:1}78%{opacity:1}100%{opacity:0;visibility:hidden}}
+.dmg-float{position:absolute;z-index:6;font-family:"Press Start 2P",monospace;font-size:20px;color:#fff;text-shadow:2px 2px 0 #b3261e,-1px -1px 0 #10231c;pointer-events:none;animation:floatUp 1.05s ease-out forwards}
+.dmg-float.bad{color:#ffd9d4}
+@keyframes floatUp{0%{transform:translateY(8px) scale(.8);opacity:0}18%{opacity:1;transform:translateY(0) scale(1.12)}100%{transform:translateY(-64px) scale(1);opacity:0}}
+.particle{position:absolute;width:9px;height:9px;border-radius:50%;z-index:5;pointer-events:none;animation:burst .72s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.25);opacity:0}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:80}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+
+/* ---------- title / hero ---------- */
+.hero-media{position:relative;border-radius:16px;overflow:hidden;border:3px solid #1d5747;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;background:#06231d}
+.hero-media>img{display:block;width:100%;height:auto;aspect-ratio:1440/608;object-fit:cover;background:#06231d}
+.hero-title{padding:16px 18px 18px;background:linear-gradient(180deg,#0a2e25,#06231d);border-top:3px solid #1d5747;text-align:left}
+.hero-title h1{font-family:"Press Start 2P",monospace;font-size:clamp(18px,4.4vw,34px);line-height:1.45;margin:0;color:var(--lime);text-shadow:3px 3px 0 #083f35}
+.hero-title p{margin:6px 0 0;font-weight:900;color:#ffe9a8;font-size:clamp(13px,2.4vw,16px)}
+.hero-title .kicker{color:var(--amber)}
+
+/* ---------- paper cards / premise ---------- */
+.card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.card .pad{padding:18px}
+.card h2{margin:0 0 8px;font-size:24px}
+.premise{margin-top:16px}
+.premise .lede{color:#33463c}
+.learn-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:14px}
+.lstep{background:#eef3d8;border:1.5px solid #c9d69a;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:700;line-height:1.4;color:#33463c}
+.lstep b{display:block;color:#0d5c4d;font-size:13.5px;margin-bottom:2px}
+.name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+input[type=text],textarea{background:#fffdf4;border:3px solid var(--ink);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;min-height:44px}
+textarea{width:100%;min-height:96px;resize:vertical;margin-top:8px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#eef3d8;border:1.5px solid #c9d69a;color:#33463c;border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:900;min-height:32px}
+.btn{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:11px 18px;font-weight:900;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--lime)}
+.btn.amber{background:var(--amber)}
+.btn.ghost{background:transparent;color:#a9d8c2;border:2px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{background:#0a2e25;border:2px solid var(--amber);border-radius:16px;padding:14px 16px;margin-top:16px;font-weight:700;line-height:1.5;color:#ffe9a8}
+.note strong{color:#fff}
+
+/* ---------- level picker / trainer card ---------- */
+.level-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+@media(max-width:560px){.level-picker{grid-template-columns:1fr}}
+.level-card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:16px;text-align:left;box-shadow:0 5px 0 var(--ink)}
+.level-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.level-card .lv-kicker{font-family:"Press Start 2P",monospace;font-size:11px;color:#0d5c4d;line-height:1.7}
+.level-card h3{margin:6px 0 2px;font-size:20px;line-height:1.25}
+.level-card p{margin:8px 0 0;font-size:14.5px;line-height:1.5;font-weight:600;color:#33463c}
+.level-card .lv-meta{margin-top:10px;font-size:12.5px;font-weight:900;color:#0d5c4d}
+.level-card.selected{background:var(--lime)}
+.level-card.selected::after{content:"✓ Selected — now start your adventure below";display:block;margin-top:10px;font-weight:900;color:#14532d}
+.level-card .lv-trainer{display:flex;gap:12px;align-items:center;margin-top:14px;background:linear-gradient(180deg,#1d1229,#120a1a);border:2px solid #4a3560;border-radius:14px;padding:8px 12px}
+.level-card .lv-trainer img{height:78px;width:auto;object-fit:contain;flex:none}
+.level-card .lv-trainer b{display:block;font-size:16px;color:#f2e9fa}
+.level-card .lv-trainer span{display:block;font-size:13px;font-weight:700;color:#cbb8dd;line-height:1.4;margin-top:2px}
+.level-card.final-card{background:linear-gradient(180deg,#2a1a05,#170e02);border-color:#ffb703;color:#fff3d6;box-shadow:0 5px 0 #ffb703;grid-column:1/-1}
+.level-card.final-card .lv-kicker{color:#ffd166}
+.level-card.final-card p{color:#ffe9a8}
+.level-card.final-card .lv-meta{color:#ffd166}
+.level-card.final-card.selected{background:#4a2f06}
+.level-card.final-card.selected::after{color:#b8f135}
+.level-card.final-card .lv-trainer{border-color:#ffb703}
+.trainer-card{display:grid;grid-template-columns:190px 1fr 190px;gap:8px;align-items:end;background:linear-gradient(180deg,#1d1229,#0d0716);border:3px solid #8a6d9e;border-radius:18px;padding:14px 16px 0;margin:6px 0 4px;overflow:hidden}
+.trainer-card .who{text-align:center}
+.trainer-card .who img{height:250px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 10px rgba(0,0,0,.4));display:block;margin:0 auto}
+.trainer-card .partner img{height:190px}
+.trainer-card .who b{display:block;background:#120a1a;color:#e8dff2;border:2px solid #8a6d9e;border-radius:99px;padding:4px 10px;font-size:13px;margin:8px auto 12px;position:relative;z-index:2;width:fit-content;max-width:100%}
+.trainer-copy{align-self:center;padding-bottom:18px}
+.trainer-copy h3{margin:0 0 8px;font-size:clamp(21px,3.4vw,28px);line-height:1.2;color:#fff}
+.trainer-copy p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:700;color:#e6dcf0}
+.trainer-copy .rule{display:grid;gap:7px;margin-top:12px}
+.trainer-copy .rule span{background:#0d0817;border:1.5px solid #4a3560;border-radius:12px;padding:8px 11px;font-size:14px;font-weight:800;color:#ddd0ec}
+.trainer-copy .rule b{color:var(--lime)}
+.trainer-card.final-card{border-color:#ffb703;background:linear-gradient(180deg,#2a1a05,#170e02)}
+.trainer-card.final-card .who b{color:#ffe9a8;border-color:#ffb703}
+.start-adventure{width:100%;margin:12px 0 4px;background:var(--lime);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:16px;font-weight:900;font-size:19px;box-shadow:0 5px 0 var(--ink)}
+.start-adventure:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.start-adventure small{display:block;font-size:13.5px;font-weight:800;color:#33463c;margin-top:3px}
+@media(max-width:640px){
+  .trainer-card{grid-template-columns:1fr 1fr;padding:14px 12px 2px;gap:6px}
+  .trainer-card .who{grid-row:1}
+  .trainer-card .partner{grid-column:2}
+  .trainer-copy{grid-column:1/-1;grid-row:2;padding-bottom:14px}
+  .trainer-card .who img{height:215px}
+  .trainer-card .partner img{height:215px}
+  .trainer-card .who b{font-size:10.5px;padding:4px 6px;line-height:1.25}
+  .trainer-copy p{font-size:14px}
+  .trainer-copy .rule span{font-size:12.5px;padding:7px 8px}
+}
+
+/* ---------- map / route ---------- */
+.map-banner{position:relative;border-radius:16px;overflow:hidden;border:3px solid #1d5747;margin-bottom:14px;display:flex;flex-direction:column;background:#06231d}
+.map-banner img{display:block;width:100%;height:clamp(150px,30vw,230px);object-fit:cover;object-position:center 55%}
+.map-banner .cap{padding:12px 16px 14px;background:#06231d;border-top:3px solid #1d5747;font-family:"Press Start 2P",monospace;font-size:clamp(11px,2.6vw,15px);color:var(--lime);line-height:1.6}
+.level-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:640px){.level-switch{grid-template-columns:1fr}}
+.level-switch button{background:#0a2e25;color:#d9ffe9;border:2px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;font-weight:900;font-size:15px}
+.level-switch button span{display:block;font-size:12.5px;font-weight:700;color:#a9d8c2;margin-top:2px;line-height:1.35}
+.level-switch button.selected{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.level-switch button.selected span{color:#33463c}
+.level-switch button.final-switch{grid-column:1/-1;border-color:#ffb703;color:#ffe9a8}
+.story-banner{background:#0a2e25;border:2px solid var(--amber);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-weight:700;line-height:1.5;color:#ffe9a8}
+.story-banner b,.story-banner strong{color:#fff}
+.trainer-strip{display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#1d1229,#120a1a);border:2px solid #8a6d9e;border-radius:16px;padding:8px 14px;margin-bottom:12px}
+.trainer-strip img{height:86px;width:auto;object-fit:contain;flex:none}
+.trainer-strip b{font-size:17px;color:#fff;display:block}
+.trainer-strip span{font-size:13.5px;font-weight:700;color:#cbb8dd;line-height:1.45;display:block}
+.partyrow{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.pcard{flex:1;min-width:200px;background:#0a2e25;border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.pcard img{width:72px;height:60px;object-fit:contain;flex:none}
+.pcard.uncaught{opacity:.75}
+.pcard.uncaught img{filter:brightness(0);opacity:.35}
+.pcard b{font-size:15px;display:block;color:#eafff2}
+.pcard .lvtag{color:var(--amber)}
+.pcard span.sub{font-size:12px;color:#a9d8c2;font-weight:700;display:block}
+.xpbar{height:7px;background:#06231d;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;margin-top:5px;width:130px;max-width:100%}
+.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,#8fe3ff,#b8f135)}
+.route{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.route-head{font-family:"Press Start 2P",monospace;font-size:12px;color:var(--amber);margin:16px 0 2px;line-height:1.7}
+.node{display:flex;gap:14px;align-items:center;background:#0a2e25;border:2px solid var(--line);border-radius:16px;padding:12px 14px;color:#eafff2;text-align:left;width:100%}
+.node .nicon{width:104px;height:69px;flex:none;display:grid;place-items:center;background:#06231d;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.node .nicon img{width:100%;height:100%;object-fit:contain;display:block}
+.node>span:nth-child(2){min-width:0;flex:1}
+.node h3{margin:0;font-size:17px}
+.node p{margin:3px 0 0;font-size:13.5px;color:#a9d8c2;font-weight:600;line-height:1.4}
+.node .state{margin-left:auto;font-weight:900;font-size:12px;white-space:nowrap;color:var(--amber)}
+.node.done{border-color:#8a6d1d}
+.node.done .state{color:var(--lime)}
+.node.next{border-color:var(--lime);box-shadow:0 0 0 2px rgba(184,241,53,.35)}
+
+/* ---------- story / recall ---------- */
+.story-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:4px 4px 12px}
+.story-head .chap{font-family:"Press Start 2P",monospace;font-size:11px;color:var(--amber);line-height:1.7}
+.story-head h2{margin:2px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.15;color:#eafff2}
+.story-dots{margin-left:auto;display:flex;gap:6px;align-items:center;padding-bottom:6px}
+.story-dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--line);background:#0a2e25;display:block}
+.story-dots i.on{background:var(--lime);border-color:#eaffb0}
+.story-dots span{font-size:12px;font-weight:900;color:#a9d8c2;margin-left:4px}
+.dialogue{margin-top:10px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:14px 16px 16px;min-height:104px;font-size:17px;font-weight:700;line-height:1.5;box-shadow:inset 0 0 0 3px var(--paper2)}
+.dialogue b,.dialogue strong{color:#0d5c4d}
+.dialogue.concept{background:#e9ffd9;box-shadow:inset 0 0 0 3px #b8f135}
+.speaker{display:inline-block;background:#2a1838;color:#eafff2;font-weight:900;font-size:13px;border-radius:8px;padding:3px 12px;margin-bottom:8px}
+.dialogue.concept .speaker{background:#3d7a00}
+.case-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,240px));gap:10px;margin-top:12px}
+.case-tools figure{margin:0;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:10px;text-align:center}
+.case-tools img{width:100%;height:130px;object-fit:contain}
+.case-tools figcaption{font-size:13px;font-weight:700;color:#5a6b60}
+.case-tools figcaption strong{display:block;color:var(--ink);font-size:14.5px}
+.recall-banner{width:100%;height:clamp(140px,28vw,220px);object-fit:cover;object-position:center 55%;border-radius:12px;border:3px solid var(--ink);margin-bottom:12px;display:block}
+.recall-card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 3px var(--paper2)}
+.recall-card .meta{color:#0d5c4d}
+.recall-card h3{font-size:19px;font-weight:900;line-height:1.45;margin:6px 0}
+.recall-card .muted{color:#5a6b60;font-weight:700}
+.feedback{margin-top:14px;border-radius:12px;padding:13px 15px;font-size:15.5px;font-weight:700;line-height:1.55;border:2px solid var(--amber);background:#fff1de;color:var(--ink)}
+.feedback.good{background:#e9ffd9;border-color:#7ed321}
+
+/* ---------- arena board (home) ---------- */
+.shift-board{margin-top:22px}
+.shift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.scene-card{margin:0;border:3px solid #1d5747;border-radius:16px;overflow:hidden;background:#06231d}
+.scene-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.scene-card figcaption{padding:10px 12px 12px}
+.scene-card figcaption strong{display:block;color:var(--lime)}
+.scene-card figcaption span{color:#a9d8c2;font-size:13px;font-weight:700}
+
+/* ---------- result / dex / formulas ---------- */
+.result{text-align:center;padding:24px 20px;margin-top:16px}
+.result h2{font-family:"Press Start 2P",monospace;font-size:clamp(15px,3.4vw,22px);line-height:1.6;color:var(--teal)}
+.result .lede{margin:0 auto;max-width:62ch}
+.badge{font-size:2.6rem;line-height:1;color:var(--amber)}
+.catch-scene{display:grid;place-items:center;padding:8px 0 2px}
+.catch-scene img{width:min(300px,80%);max-height:260px;object-fit:contain;filter:drop-shadow(0 12px 10px rgba(0,0,0,.25))}
+.catch-orb{display:inline-block;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#e63946 0 46%,#10231c 46% 54%,#fff8e6 54% 100%);border:3px solid #10231c;animation:wiggle 1s ease-in-out 3}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.party-celebrate{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px auto 4px}
+.party-celebrate img{width:92px;height:78px;object-fit:contain}
+.party-celebrate img.uncaught{filter:brightness(0);opacity:.25}
+.field-notes{text-align:left;margin-top:16px}
+.learn-list{margin:0;padding-left:1.2em;display:grid;gap:8px;font-weight:600}
+.learn-list li::marker{color:#0d5c4d}
+.dex-head{padding:6px 4px 0}
+.dex-head h2{font-family:"Press Start 2P",monospace;font-size:clamp(15px,3.4vw,22px);line-height:1.6;color:var(--lime);margin:0 0 8px}
+.dex-head .lede{color:#d9ffe9}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.dex-card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.dex-card>img{width:100%;height:170px;object-fit:contain;background:radial-gradient(ellipse at center,#e9ffd9,#fff8e6 72%);padding:8px}
+.dex-card.uncaught>img{filter:brightness(0);opacity:.32;background:none}
+.dex-card .pad{padding:14px 16px}
+.dex-card h3{margin:4px 0 6px;font-size:18px}
+.dex-card .muted{color:#5a6b60;font-weight:700}
+.formula-list{display:grid;gap:10px;margin-top:16px}
+.formula-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:12px 16px;min-width:0}
+.formula-row .f-main{min-width:0;overflow-wrap:anywhere}
+.formula-row .f-eq{font-weight:900;color:#0d5c4d}
+.formula-row .f-where{color:#5a6b60;font-size:13px;font-weight:700}
+.formula-row.done{background:#e9ffd9}
+.done-tag{color:#1c7a3d;font-weight:900}
+
+@media(max-width:560px){
+  .bdot{width:14px;height:14px;font-size:9px;border-width:1.5px}
+  .strip .badge-count{max-width:60%;gap:4px}
+  .screen{min-height:500px}
+  .status{width:54%}
+  .status.player{width:48%}
+  .sprite.enemy{width:38%;right:2%;top:17%}
+  .sprite.player{width:29%;left:19%;bottom:3%}
+  .sprite.trainer{width:17%;left:0}
+  .ahead-label{max-width:72%}
+  .menu{grid-template-columns:1fr}
+  .node .nicon{width:84px;height:56px}
+  .node{gap:10px;padding:10px}
+  .node .state{font-size:10.5px}
+  .pcard{min-width:100%}
+  .formula-row .btn{width:100%}
+  .shift-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ---------- lively loops / parade / exam ---------- */
+.screen-video,.banner-video,.hero-video,.wide-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;z-index:0;display:block}
+.hero-media>video{display:block;width:100%;height:auto;aspect-ratio:1440/608;object-fit:cover;background:#06231d;position:relative}
+.map-banner video{display:block;width:100%;height:clamp(150px,30vw,230px);object-fit:cover;object-position:center 55%}
+.wide-media{position:relative;border-radius:16px;overflow:hidden;border:3px solid #1d5747;background:#06231d;margin-top:16px}
+.wide-media video,.wide-media>img{display:block;width:100%;height:clamp(180px,38vw,340px);object-fit:cover;object-position:center 55%}
+.wide-media .cap{padding:12px 16px 14px;background:#06231d;border-top:3px solid #1d5747;font-weight:900;color:#ffe9a8}
+.wide-media .cap span{display:block;color:#a9d8c2;font-size:13.5px;font-weight:700;margin-top:2px}
+.scene-card img{animation:scenePan 9s ease-in-out infinite alternate}
+@keyframes scenePan{from{transform:scale(1.02) translateX(-1.5%)}to{transform:scale(1.12) translateX(1.5%)}}
+.parade{overflow:hidden;background:#06231d;border-top:3px solid #1d5747;padding:16px 0 8px}
+.parade-track{display:flex;gap:26px;width:max-content;animation:parade 30s linear infinite;padding:0 13px}
+.parade-track img{height:74px;width:auto;object-fit:contain;animation:bob 2.2s ease-in-out infinite}
+@keyframes parade{to{transform:translateX(-50%)}}
+@keyframes enterE{from{transform:translateX(70px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes enterP{0%{transform:translateY(46px) scale(.6);opacity:0}60%{transform:translateY(-10px) scale(1.06);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+.enterE{animation:enterE .65s ease,bob 2.2s ease-in-out .65s infinite}
+.enterP{animation:enterP .65s ease,bob 2.2s ease-in-out .65s infinite}
+@keyframes screenShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+.shake-screen{animation:screenShake .4s ease}
+.projectile{position:absolute;z-index:6;width:64px;height:16px;border-radius:99px;pointer-events:none;filter:blur(.4px)}
+.projectile.hit{left:34%;bottom:34%;background:linear-gradient(90deg,transparent,#b8f135,#fff);animation:projHit .45s ease-in forwards}
+.projectile.hurt{right:30%;top:36%;background:linear-gradient(270deg,transparent,#ff6b5e,#fff);animation:projHurt .45s ease-in forwards}
+@keyframes projHit{to{transform:translate(38vw,-16vh) scaleX(1.6);opacity:0}}
+@keyframes projHurt{to{transform:translate(-36vw,14vh) scaleX(1.6);opacity:0}}
+.combo{display:inline-block;background:#3d1408;color:#ffd166;border:1.5px solid #ff8c42;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:900;margin-top:4px}
+.node .nicon img{animation:bob 2.6s ease-in-out infinite}
+.pcard img{animation:bob 2.4s ease-in-out infinite}
+.party-celebrate img{animation:bob 1.6s ease-in-out infinite}
+.level-card.exam-card{background:linear-gradient(180deg,#12283d,#081826);border-color:#8fe3ff;color:#eaf7ff;box-shadow:0 5px 0 #8fe3ff;grid-column:1/-1}
+.level-card.exam-card .lv-kicker{color:#8fe3ff}
+.level-card.exam-card p{color:#cfeaff}
+.level-card.exam-card .lv-meta{color:#8fe3ff}
+.level-card.exam-card.selected{background:#1b3a56}
+.level-card.exam-card.selected::after{color:#b8f135}
+.level-card.exam-card .lv-trainer{border-color:#8fe3ff}
+.level-switch button.exam-switch{grid-column:1/-1;border-color:#8fe3ff;color:#dff4ff}
+.trainer-card.exam-card{border-color:#8fe3ff;background:linear-gradient(180deg,#12283d,#081826)}
+.trainer-card.exam-card .who b{color:#dff4ff;border-color:#8fe3ff}
+.exam-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.exam-head .chip{background:#0a2e25;border-color:var(--line);color:#d9ffe9}
+.exam-progress{height:16px;background:#06231d;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin:0 0 12px}
+.exam-progress>i{display:block;height:100%;background:linear-gradient(90deg,#8fe3ff,#b8f135);transition:width .35s ease}
+.exam-card-paper{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px}
+.exam-card-paper .stem{font-size:19px;font-weight:900;line-height:1.45;margin:6px 0 4px}
+.mbtn.selected-opt{background:var(--lime);box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px #3d7a00}
+.exam-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:12px}
+.exam-nav button{min-height:42px;border-radius:10px;border:2px solid var(--line);background:#0a2e25;color:#a9d8c2;font-weight:900;font-size:13px;position:relative;padding:2px}
+.exam-nav button.answered{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.exam-nav button.current{outline:3px solid #8fe3ff;outline-offset:1px;color:#fff}
+.exam-nav button.answered.current{color:var(--ink)}
+.exam-nav button.flagged::after{content:"⚑";position:absolute;top:-7px;right:-3px;color:var(--amber);font-size:14px;text-shadow:0 1px 0 #000}
+.exam-confirm{background:#fff1de;border:3px solid var(--amber);color:var(--ink);border-radius:16px;padding:16px;margin-top:14px;font-weight:800;line-height:1.5}
+.blueprint{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.blueprint div{background:#eef3d8;border:1.5px solid #c9d69a;border-radius:12px;padding:10px 12px;font-weight:800;color:#33463c;font-size:14px}
+.blueprint b{display:block;color:#0d5c4d;font-size:20px}
+.score-big{font-family:"Press Start 2P",monospace;font-size:clamp(26px,7vw,46px);color:var(--teal);line-height:1.3;margin:8px 0}
+.chapter-bar{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;margin:8px 0;font-weight:900;color:#33463c;text-align:left}
+.chapter-bar .bar{height:16px}
+.review-item{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:14px 16px;margin-top:12px;text-align:left}
+.review-item.wrong{border-color:#b3261e;background:#fff3ef}
+.review-item.right{border-color:#3d7a00;background:#f4ffe9}
+.review-item .stem{font-weight:900;font-size:16.5px;line-height:1.45}
+.review-item p{margin:6px 0 0;font-weight:700;line-height:1.5}
+.weak-list{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+@media(max-width:560px){.chapter-bar{grid-template-columns:84px 1fr 62px}.parade-track img{height:58px}}
+
+@media (prefers-reduced-motion:reduce){
+  .bob,.lungeP,.lungeE,.shake,.dmg-float,.particle,.vs-banner,.catch-orb,.scene-card img,.parade-track,.parade-track img,.enterE,.enterP,.shake-screen,.projectile,.node .nicon img,.pcard img,.party-celebrate img{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="strip" id="topbar"></div>
+  <main id="app" aria-live="polite"></main>
+  <p class="foot">A fan-made study game built from Egan's Fundamentals of Respiratory Care, Chapters 40–42 — aerosol therapy, medical gases, and oxygen therapy — plus the Active Final Study Guide and its formula trials. Not affiliated with Nintendo or Pokémon. Progress saves on this device. Keys 1–4 choose menu options.</p>
+</div>
+<button class="home-fab" id="btn-home" data-act="home" hidden aria-label="Back to the main page">⌂ Main page</button>
+<div id="fx"></div>
+<script>
+"use strict";
+var QUESTIONS = [{"number":1,"chapter":"Ch. 40","topic":"Definitions","stem":"An aerosol is:","options":["A gas dissolved in liquid","Only water vapor in oxygen","A drug bound to IgE","Solid or liquid particles suspended in a gas"],"answer_index":3,"answer_letter":"D","rationale":"Medical aerosols are drug particles suspended in air or oxygen."},{"number":2,"chapter":"Ch. 40","topic":"Definitions","stem":"Aerosol output means:","options":["The portion reaching alveoli","The residual volume left in the cup","The mass or volume leaving the device per unit time","The mass inhaled by the patient"],"answer_index":2,"answer_letter":"C","rationale":"Output is production rate, such as mg/min or mL/min."},{"number":3,"chapter":"Ch. 40","topic":"Definitions","stem":"Emitted dose is:","options":["The dose absorbed into blood","Only the dose deposited in alveoli","The mass remaining as residual volume","The total mass leaving the device during a treatment or actuation"],"answer_index":3,"answer_letter":"D","rationale":"Emitted dose leaves the device whether or not the patient inhales it."},{"number":4,"chapter":"Ch. 40","topic":"Definitions","stem":"Inhaled mass is always less than emitted dose because:","options":["MMAD always equals GSD","Some aerosol is lost to room, device, and exhalation","Particles grow in the humid airway","The dose counter stops at zero"],"answer_index":1,"answer_letter":"B","rationale":"Inhaled mass is only the portion crossing mouth or nose."},{"number":5,"chapter":"Ch. 40","topic":"Definitions","stem":"Respirable mass is the inhaled portion roughly in the size range:","options":["50-100 micrometers","0.5-5 micrometers","Only below 0.05 micrometer","10-20 micrometers"],"answer_index":1,"answer_letter":"B","rationale":"Respirable mass can reach and deposit in lower airways."},{"number":6,"chapter":"Ch. 40","topic":"MMAD/GSD","stem":"MMAD is the particle diameter that:","options":["Sets pipeline pressure","Splits aerosol mass in half by particle size","Makes all particles the same size","Measures residual volume"],"answer_index":1,"answer_letter":"B","rationale":"Half the mass is larger and half smaller than MMAD."},{"number":7,"chapter":"Ch. 40","topic":"MMAD/GSD","stem":"If GSD rises while MMAD stays the same, lung delivery most likely:","options":["Improves because particles are uniform","Stays identical","Falls because more mass sits outside the respirable range","Doubles"],"answer_index":2,"answer_letter":"C","rationale":"Wider spread puts more dose in very large and very small particles."},{"number":8,"chapter":"Ch. 40","topic":"Deposition","stem":"Particles larger than 5 micrometers deposit mainly by:","options":["Sedimentation","Osmosis","Inertial impaction","Brownian diffusion"],"answer_index":2,"answer_letter":"C","rationale":"Large particles impact in nose, mouth, pharynx, and bifurcations."},{"number":9,"chapter":"Ch. 40","topic":"Deposition","stem":"Sedimentation is the main therapeutic deposition mechanism for particles about:","options":["Only particles below 0.05 micrometer","Greater than 20 micrometers","1-5 micrometers","Only gases"],"answer_index":2,"answer_letter":"C","rationale":"Mid-size particles settle in small airways and bronchioles."},{"number":10,"chapter":"Ch. 40","topic":"Deposition","stem":"Brownian diffusion matters most for particles:","options":["Larger than 10 micrometers","Below 0.5 micrometer","Exactly 5 micrometers only","In the nebulizer cup"],"answer_index":1,"answer_letter":"B","rationale":"Very small particles diffuse; many are also exhaled."},{"number":11,"chapter":"Ch. 40","topic":"Breathing pattern","stem":"The breathing pattern that best increases peripheral deposition is:","options":["Slow deep inhalation with a 5-10 second breath-hold","Actuating while exhaling","Breathing through a kinked tube","Fast shallow breathing"],"answer_index":0,"answer_letter":"A","rationale":"Slow deep inhalation plus breath-hold increases sedimentation/diffusion."},{"number":12,"chapter":"Ch. 40","topic":"Aerosol aging","stem":"In the nearly 100% humid airway, hygroscopic particles tend to:","options":["Become gas","Grow","Shrink","Stop moving"],"answer_index":1,"answer_letter":"B","rationale":"Hygroscopic growth can shift deposition more centrally."},{"number":13,"chapter":"Ch. 40","topic":"Aerosol aging","stem":"In dry or warm gas before inhalation, droplets tend to:","options":["Grow by absorbing nitrogen","Evaporate and shrink","Turn into DPPC","Increase residual volume"],"answer_index":1,"answer_letter":"B","rationale":"Evaporation can shrink a respirable droplet below respirable size."},{"number":14,"chapter":"Ch. 40","topic":"Inhalers","stem":"The biggest pMDI failure point is:","options":["Excess inspiratory flow requirement","Hand-breath coordination","Mesh clogging","No propellant"],"answer_index":1,"answer_letter":"B","rationale":"Actuation timing wastes the dose when coordination fails."},{"number":15,"chapter":"Ch. 40","topic":"Inhalers","stem":"A DPI is a poor choice for a weak patient because it requires:","options":["Inspiratory flow roughly 30-60 L/min","50 psig at the jet","Priming sprays","A Respirgard II"],"answer_index":0,"answer_letter":"A","rationale":"DPIs are flow-dependent and need forceful inhalation."},{"number":16,"chapter":"Ch. 40","topic":"Inhalers","stem":"An SMI/Respimat produces:","options":["A slow-moving long-duration soft mist","A dry powder cloud","A 12-18 hour ribavirin aerosol","A high-pressure jet only"],"answer_index":0,"answer_letter":"A","rationale":"A spring drives solution through fine nozzles as a soft mist."},{"number":17,"chapter":"Ch. 40","topic":"Spacer/VHC","stem":"A valved holding chamber differs from a simple spacer because it:","options":["Has a one-way valve holding aerosol for inhalation over one or more breaths","Cuts extracellular DNA","Works only during exhalation","Requires 50 psig pipeline pressure"],"answer_index":0,"answer_letter":"A","rationale":"The valve lets the patient inhale held aerosol through the chamber."},{"number":18,"chapter":"Ch. 40","topic":"Technique","stem":"Priming a pMDI is done to:","options":["Replace the dose counter","Increase GSD","Refill the metering valve so the first real dose is full strength","Warm the solution"],"answer_index":2,"answer_letter":"C","rationale":"Skipping priming can deliver a weak or empty first dose."},{"number":19,"chapter":"Ch. 40","topic":"Technique","stem":"When a pMDI dose counter reaches zero, the patient should:","options":["Replace the inhaler even if it still sprays","Float the canister to check drug","Wash the canister","Use two puffs at once"],"answer_index":0,"answer_letter":"A","rationale":"Propellant can outlast drug; never float-test an HFA canister."},{"number":20,"chapter":"Ch. 40","topic":"Steroid effects","stem":"After every inhaled corticosteroid dose, the patient should:","options":["Lie flat for 10 minutes","Rinse the mouth with water and spit","Skip the spacer","Exhale into the device"],"answer_index":1,"answer_letter":"B","rationale":"Rinse-and-spit plus spacer/VHC prevents thrush and dysphonia."},{"number":21,"chapter":"Ch. 40","topic":"Nebulizers","stem":"A small-volume jet nebulizer normally runs at driving flow:","options":["50 L/min","1-2 L/min","6-8 L/min","15 L/min"],"answer_index":2,"answer_letter":"C","rationale":"SVN drive is about 6-8 L/min with 3-5 mL fill."},{"number":22,"chapter":"Ch. 40","topic":"Nebulizers","stem":"Residual volume matters because:","options":["It is nebulized first","The 0.5-1 mL left behind is a fixed loss, wasting more of a small fill","It raises FiO2","It prevents bronchospasm"],"answer_index":1,"answer_letter":"B","rationale":"Diluting to standard fill reduces the fraction lost as residual."},{"number":23,"chapter":"Ch. 40","topic":"Nebulizers","stem":"Breath-actuated nebulizers reduce waste but depend on:","options":["Ultrasonic heating","A Diskhaler","A 50 psig pipeline only","The patient generating enough inspiratory effort to trigger"],"answer_index":3,"answer_letter":"D","rationale":"Actuated models generate aerosol only on inhalation."},{"number":24,"chapter":"Ch. 40","topic":"Nebulizers","stem":"Which nebulizer must NOT be used for dornase alfa or budesonide suspension?","options":["Breath-actuated","Vibrating mesh","Ultrasonic","Jet"],"answer_index":2,"answer_letter":"C","rationale":"Ultrasonic heat can degrade proteins/suspensions."},{"number":25,"chapter":"Ch. 40","topic":"Nebulizers","stem":"Vibrating mesh nebulizers are preferred in ventilator circuits mainly because they:","options":["Have very low residual volume and add no driving gas flow","Add continuous gas flow","Heat the solution","Require a SPAG chamber"],"answer_index":0,"answer_letter":"A","rationale":"Mesh devices are efficient and do not change circuit volumes with added flow."},{"number":26,"chapter":"Ch. 40","topic":"SPAG","stem":"The SPAG was built to deliver:","options":["Nitric oxide","Epoprostenol","Ribavirin","Surfactant"],"answer_index":2,"answer_letter":"C","rationale":"SPAG delivers ribavirin for severe RSV with containment."},{"number":27,"chapter":"Ch. 40","topic":"Troubleshooting","stem":"A home nebulizer treatment suddenly takes much longer. The first check is:","options":["Increase FiO2","Change the drug dose","Driving flow/compressor output","Replace the patient mask only"],"answer_index":2,"answer_letter":"C","rationale":"Output rate is set by driving flow; weak flow is the common cause."},{"number":28,"chapter":"Ch. 40","topic":"Device choice","stem":"For a patient too weak for a DPI, the best device choice is:","options":["Nebulizer by mouthpiece or mask using tidal breathing","Bare pMDI","Diskhaler","No aerosol therapy"],"answer_index":0,"answer_letter":"A","rationale":"Nebulizers need only tidal breathing."},{"number":29,"chapter":"Ch. 40","topic":"Device choice","stem":"For poor hand-breath coordination, the best first fix is:","options":["Exhaling into a DPI","A simple spacer loaded with multiple puffs","A higher pMDI dose","A valved holding chamber"],"answer_index":3,"answer_letter":"D","rationale":"A VHC removes the timing problem."},{"number":30,"chapter":"Ch. 40","topic":"Pediatrics","stem":"Crying during pediatric aerosol therapy reduces lung deposition because:","options":["Most of the breath is prolonged exhalation with short high-flow gasps","It increases breath-hold time","It lowers GSD","It improves mask seal"],"answer_index":0,"answer_letter":"A","rationale":"Calm the child and seal the mask; blow-by loses most dose."},{"number":31,"chapter":"Ch. 40","topic":"Ventilator aerosol","stem":"An HME left in line during ventilator aerosol delivery will:","options":["Improve delivery","Trigger the ventilator","Filter out the aerosol","Raise MMAD"],"answer_index":2,"answer_letter":"C","rationale":"Remove or bypass HMEs during aerosol treatment."},{"number":32,"chapter":"Ch. 40","topic":"Continuous therapy","stem":"Continuous albuterol response is anchored objectively by trends in:","options":["PEFR/FEV1 and, if ventilated, airway pressures","Urine color","Cylinder pressure","Temperature and pupil size"],"answer_index":0,"answer_letter":"A","rationale":"Rising PEFR with falling work of breathing means response."},{"number":33,"chapter":"Ch. 40","topic":"Continuous therapy","stem":"A continuous albuterol adverse effect requiring action is:","options":["Nitrogen washout","Hypokalemia with tachycardia/arrhythmia","Oral thrush only","Fusible plug melting"],"answer_index":1,"answer_letter":"B","rationale":"Beta-agonists drive potassium intracellularly and can cause arrhythmias."},{"number":34,"chapter":"Ch. 40","topic":"PEFR calculation","stem":"PEFR rises from 240 to 300 L/min. Percent improvement is:","options":["20%","60%","25%","125%"],"answer_index":2,"answer_letter":"C","rationale":"(300-240)/240 x 100 = 25%."},{"number":35,"chapter":"Ch. 41","topic":"Oxygen production","stem":"Large-scale fractional distillation produces liquid oxygen at about:","options":["50% purity","99.5% purity","90-96% purity","21% purity"],"answer_index":1,"answer_letter":"B","rationale":"Distillation yields about 99.5% liquid oxygen for bulk storage."},{"number":36,"chapter":"Ch. 41","topic":"Oxygen production","stem":"A home concentrator produces oxygen by:","options":["Burning helium","Fractional distillation","Electrolysis of water","Pressure swing adsorption on zeolite"],"answer_index":3,"answer_letter":"D","rationale":"PSA adsorbs nitrogen and yields about 90-96% oxygen."},{"number":37,"chapter":"Ch. 41","topic":"Medical gases","stem":"Oxygen in a fire:","options":["Supports combustion vigorously but does not itself burn","Burns by itself","Prevents ignition","Acts as a fuel gas"],"answer_index":0,"answer_letter":"A","rationale":"Keep O2 away from flame, sparks, oil, and grease."},{"number":38,"chapter":"Ch. 41","topic":"Cylinder ID","stem":"Cylinder contents are legally identified by:","options":["Valve shape alone","Weight alone","The label","Color"],"answer_index":2,"answer_letter":"C","rationale":"Identify by label, never by color alone."},{"number":39,"chapter":"Ch. 41","topic":"Cylinder handling","stem":"Safe cylinder storage includes:","options":["Storing oxidizers in unventilated spaces","Upright, chained/racked, caps on large cylinders, full/empty segregated","Lying cylinders on their sides","Lifting by the valve"],"answer_index":1,"answer_letter":"B","rationale":"Hydrostatic test dates must also be current before filling/use."},{"number":40,"chapter":"Ch. 41","topic":"Contents","stem":"For compressed gas cylinders, gauge pressure:","options":["Stays constant until empty","Is read by weight only","Falls in direct proportion to contents","Equals FiO2"],"answer_index":2,"answer_letter":"C","rationale":"Remaining volume = gauge pressure x cylinder factor."},{"number":41,"chapter":"Ch. 41","topic":"Contents","stem":"Liquid oxygen contents are judged by:","options":["Color","Float position","Pressure gauge alone","Weight or contents gauge"],"answer_index":3,"answer_letter":"D","rationale":"Pressure stays nearly constant while liquid remains."},{"number":42,"chapter":"Ch. 41","topic":"Contents","stem":"Liquid CO2 contents are determined by:","options":["PISS pins","Pressure gauge","Weight only","Temperature"],"answer_index":2,"answer_letter":"C","rationale":"Liquid CO2 pressure stays about 830 psig until liquid is gone."},{"number":43,"chapter":"Ch. 41","topic":"Relief devices","stem":"A frangible disk activates on excess:","options":["Pressure, as a one-time vent","Temperature only","Flow","Vibration"],"answer_index":0,"answer_letter":"A","rationale":"The disk bursts at set pressure and vents the contents."},{"number":44,"chapter":"Ch. 41","topic":"Relief devices","stem":"A fusible plug activates on excess:","options":["Temperature, melting about 208-220 F","Humidity","FiO2","Pressure"],"answer_index":0,"answer_letter":"A","rationale":"Fusible plugs respond to fire/heat exposure."},{"number":45,"chapter":"Ch. 41","topic":"Relief devices","stem":"A spring-loaded relief valve is different because it:","options":["Identifies gas by pins","Melts at 208 F","Works only on small cylinders","Vents and reseats when pressure normalizes"],"answer_index":3,"answer_letter":"D","rationale":"It does not empty the vessel like a one-time disk."},{"number":46,"chapter":"Ch. 41","topic":"Connections","stem":"PISS is used on:","options":["Pipeline outlets","Small cylinders A-E","Large H cylinders","Blenders"],"answer_index":1,"answer_letter":"B","rationale":"PISS yoke pins must match the gas-specific valve holes."},{"number":47,"chapter":"Ch. 41","topic":"Connections","stem":"The oxygen PISS pin positions are:","options":["3 and 6","2 and 6","1 and 4","2 and 5"],"answer_index":3,"answer_letter":"D","rationale":"Oxygen PISS pins are 2 and 5; check the washer."},{"number":48,"chapter":"Ch. 41","topic":"Connections","stem":"DISS prevents wrong-gas connection at low-pressure outlets by:","options":["Color alone","Pin positions","Gas-specific threaded diameters/shoulders","Fusible plugs"],"answer_index":2,"answer_letter":"C","rationale":"A hose for one gas cannot thread onto another gas outlet."},{"number":49,"chapter":"Ch. 41","topic":"Connections","stem":"CGA 540 is the large-cylinder connection for:","options":["Helium","Fuel gas, left-hand thread","Vacuum","Oxygen, right-hand thread"],"answer_index":3,"answer_letter":"D","rationale":"CGA 540 is oxygen on large cylinders."},{"number":50,"chapter":"Ch. 41","topic":"Pipeline safety","stem":"Closing a zone valve without direction is dangerous because it:","options":["Opens the bulk vessel","Changes PISS pins","Cuts gas to every outlet downstream","Raises FiO2"],"answer_index":2,"answer_letter":"C","rationale":"Zone valves isolate areas and are closed in emergency only under direction."},{"number":51,"chapter":"Ch. 41","topic":"Think like an RT","stem":"A cylinder label cannot be read. The correct action is:","options":["Connect it to a blender","Use color to identify it","Open the valve and smell the gas","Do not use it; tag/segregate and return for identification"],"answer_index":3,"answer_letter":"D","rationale":"An unidentified gas is an unknown hazard."},{"number":52,"chapter":"Ch. 41","topic":"Think like an RT","stem":"A regulator is leaking at the yoke. First action:","options":["Tighten it with tools under pressure","Add oil to threads","Close the cylinder valve, then check the washer/seat","Open the valve wider"],"answer_index":2,"answer_letter":"C","rationale":"Most yoke leaks are missing/crushed washers."},{"number":53,"chapter":"Ch. 41","topic":"Think like an RT","stem":"Oil or grease on a high-pressure oxygen fitting is dangerous because it can:","options":["Autoignite from adiabatic compression when the valve opens","Clog a mesh nebulizer","Raise ROX","Lower FiO2"],"answer_index":0,"answer_letter":"A","rationale":"Do not connect contaminated fittings; remove from service."},{"number":54,"chapter":"Ch. 41","topic":"Think like an RT","stem":"The unit loses central gas supply. Priority action is:","options":["Raise all flowmeters","Close all zone valves","Wait for the next shift","Switch critical/ventilated patients to cylinders and hand-ventilate if needed"],"answer_index":3,"answer_letter":"D","rationale":"Triage by pipeline dependence and notify leadership/facilities."},{"number":55,"chapter":"Ch. 41","topic":"Home concentrator","stem":"A home O2 user worsens while the concentrator runs. First priority:","options":["Assess patient and supply known-good oxygen/escalate if hypoxemic","Clean the filter before assessing the patient","Assume disease progression only","Turn flow to maximum without checking"],"answer_index":0,"answer_letter":"A","rationale":"Equipment troubleshooting never delays oxygenation."},{"number":56,"chapter":"Ch. 41","topic":"Flow control","stem":"A flow restrictor sets flow by:","options":["A spring relief valve","A blender proportioning valve","A gravity float","A fixed calibrated orifice at constant inlet pressure"],"answer_index":3,"answer_letter":"D","rationale":"Restrictors give preset steps and cannot be fine-adjusted."},{"number":57,"chapter":"Ch. 41","topic":"Flow control","stem":"With downstream resistance, a Bourdon gauge reads:","options":["Falsely high","Zero","Falsely low","Exactly right"],"answer_index":0,"answer_letter":"A","rationale":"It reads pressure, so a kink can show flow not delivered."},{"number":58,"chapter":"Ch. 41","topic":"Flow control","stem":"A compensated Thorpe tube compensates because:","options":["Its needle valve is downstream and the tube is at 50 psig","Its needle valve is upstream of the tube","It has no float","It is electronic"],"answer_index":0,"answer_letter":"A","rationale":"Indicated flow equals actual flow when upright."},{"number":59,"chapter":"Ch. 41","topic":"Flow control","stem":"Thorpe tubes read correctly only upright because:","options":["The float balances gas drag against gravity","PISS pins align","Helium density is low","The regulator is preset"],"answer_index":0,"answer_letter":"A","rationale":"Bourdon gauges/restrictors work in any position."},{"number":60,"chapter":"Ch. 41","topic":"Flow control","stem":"A pressure regulator on a cylinder:","options":["Measures contents by weight","Sets L/min by itself","Reduces cylinder pressure to about 50 psig working pressure","Identifies gas by color"],"answer_index":2,"answer_letter":"C","rationale":"A downstream flow-control device sets L/min."},{"number":61,"chapter":"Ch. 41","topic":"Calculations","stem":"An E cylinder at 1,850 psig, reserve 250, at 5 L/min lasts:","options":["58 min","89.6 min","120 min","628 min"],"answer_index":1,"answer_letter":"B","rationale":"[(1850-250) x 0.28]/5 = 89.6 min."},{"number":62,"chapter":"Ch. 41","topic":"Calculations","stem":"An H cylinder at 2,100 psig, reserve 300, at 9 L/min lasts:","options":["459 min","765 min","89.6 min","628 min"],"answer_index":3,"answer_letter":"D","rationale":"[(2100-300) x 3.14]/9 = 628 min."},{"number":63,"chapter":"Ch. 41","topic":"Calculations","stem":"An E cylinder at 1,650 psig, reserve 200, at 7 L/min for a 65-minute trip:","options":["Lasts 628 min","Lasts 65 min exactly","Lasts 58 min, so it is not enough","Lasts 89.6 min"],"answer_index":2,"answer_letter":"C","rationale":"58 min falls short; do not spend the reserve."},{"number":64,"chapter":"Ch. 41","topic":"Calculations","stem":"Usable gas in one E cylinder from 2,100 psig with 250 psig reserve is:","options":["344 L","448 L","765 L","518 L"],"answer_index":3,"answer_letter":"D","rationale":"(2100-250) x 0.28 = 518 L."},{"number":65,"chapter":"Ch. 41","topic":"Calculations","stem":"At 9 L/min for 85 min, minimum E cylinders from 2,100 psig/reserve 250:","options":["2","3","4","1"],"answer_index":0,"answer_letter":"A","rationale":"Need 765 L; 765/518 = 1.48, always round up to 2."},{"number":66,"chapter":"Ch. 41","topic":"Calculations","stem":"Four pounds of liquid O2 at 3 L/min lasts about:","options":["860 min","459 min","115 min","230 min"],"answer_index":1,"answer_letter":"B","rationale":"4 x 344 / 3 = about 459 min."},{"number":67,"chapter":"Ch. 42","topic":"Oxygen devices","stem":"Deck nasal cannula range and humidification rule are:","options":["1-6 L/min, FiO2 0.24-0.44, humidify above 6","1/4-8 L/min, FiO2 0.24-0.40, humidify above 4 L/min","5-10 L/min, FiO2 0.35-0.50","Minimum 10 L/min, FiO2 0.40-0.70"],"answer_index":1,"answer_letter":"B","rationale":"Slides-win cannula values: 1/4-8 L/min, 0.24-0.40."},{"number":68,"chapter":"Ch. 42","topic":"Oxygen devices","stem":"A simple mask must run at least 5 L/min to:","options":["Prevent drying","Flush exhaled CO2 from the mask","Create fixed FiO2","Inflate the reservoir bag"],"answer_index":1,"answer_letter":"B","rationale":"Simple mask range is 5-10 L/min, FiO2 about 0.35-0.50."},{"number":69,"chapter":"Ch. 42","topic":"Oxygen devices","stem":"Deck partial rebreather values are:","options":["0.24-0.50 fixed by adapter","6-10 L/min, FiO2 0.40-0.60, two valves","10-15 L/min, one-way valves, FiO2 0.60-0.80+","Minimum 10 L/min, no valves, FiO2 0.40-0.70"],"answer_index":3,"answer_letter":"D","rationale":"Bag should deflate no more than about one-third."},{"number":70,"chapter":"Ch. 42","topic":"Oxygen devices","stem":"A nonrebreather reaches high FiO2 because:","options":["One-way valves keep exhaled gas out of the bag and limit air entrainment","It has no valves","It entrains by shear forces","It uses PSA zeolite"],"answer_index":0,"answer_letter":"A","rationale":"Never leave a valved mask on a patient without flow."},{"number":71,"chapter":"Ch. 42","topic":"Oxygen devices","stem":"Air entrainment in a Venturi mask occurs by:","options":["Gravity settling","Shear forces at the boundary of the jet flow","Nitrogen adsorption","Low lateral pressures/Bernoulli effect"],"answer_index":1,"answer_letter":"B","rationale":"Deck value: shear forces, not low lateral pressures."},{"number":72,"chapter":"Ch. 42","topic":"Oxygen devices","stem":"As an air-entrainment nebulizer FiO2 setting rises, total flow:","options":["Falls and may not meet demand","Becomes weight-based","Rises","Stays at 50 psig"],"answer_index":0,"answer_letter":"A","rationale":"At high FiO2 add a second device or blender for total flow."},{"number":73,"chapter":"Ch. 42","topic":"Blenders","stem":"A blender fed by only one gas delivers:","options":["The dialed FiO2","0.50","Nothing","0.21 or 1.00"],"answer_index":3,"answer_letter":"D","rationale":"Check both 50-psig supplies and verify with an analyzer."},{"number":74,"chapter":"Ch. 42","topic":"Performance","stem":"Low-flow oxygen FiO2 varies mainly because:","options":["PISS pins change","The patient entrains room air and breathing pattern changes dilution","The bag has valves","Total flow always exceeds demand"],"answer_index":1,"answer_letter":"B","rationale":"Faster/deeper breathing entrains more air and dilutes FiO2."},{"number":75,"chapter":"Ch. 42","topic":"Performance","stem":"Fixed performance requires total flow:","options":["Set by cylinder factor","Below peak inspiratory flow","At or above peak inspiratory flow","Exactly 5 L/min"],"answer_index":2,"answer_letter":"C","rationale":"No room air is entrained when total flow meets demand."},{"number":76,"chapter":"Ch. 42","topic":"Malfunction","stem":"Covering entrainment ports or kinking downstream tubing causes:","options":["FiO2 falls, total flow rises","FiO2 rises, total flow falls","No change","Oxygen flow stops"],"answer_index":1,"answer_letter":"B","rationale":"Less air entrainment makes a richer but inadequate flow."},{"number":77,"chapter":"Ch. 42","topic":"Calculations","stem":"Nasal cannula at 4 L/min with normal pattern gives estimated FiO2:","options":["0.33","0.44","0.37","0.28"],"answer_index":2,"answer_letter":"C","rationale":"21% + 4% x 4 = 37%."},{"number":78,"chapter":"Ch. 42","topic":"Calculations","stem":"Air-to-oxygen ratio at 28% is:","options":["1:1","25:1","5:1","10.3:1"],"answer_index":3,"answer_letter":"D","rationale":"(100-28):(28-21) = 72:7 = 10.3:1."},{"number":79,"chapter":"Ch. 42","topic":"Calculations","stem":"Total flow for a 28% device with O2 input 6 L/min is about:","options":["30 L/min","45 L/min","120 L/min","67.8 L/min"],"answer_index":3,"answer_letter":"D","rationale":"6 x (10.3+1) = 67.8 L/min."},{"number":80,"chapter":"Ch. 42","topic":"Calculations","stem":"At 60% with 15 L/min O2 input, total flow about 30 L/min vs PIF 45 L/min means:","options":["Flow should be lowered","The mask is malfunctioning","FiO2 is fixed","Patient entrains room air and FiO2 falls/varies"],"answer_index":3,"answer_letter":"D","rationale":"Total flow below demand cannot maintain set FiO2."},{"number":81,"chapter":"Ch. 42","topic":"Assessment","stem":"Oxygen treats hypoxemia, not hypoventilation, because:","options":["ROX measures PaCO2","PaO2 measures ventilation","SpO2 can look normal while PaCO2 climbs","FiO2 clears CO2"],"answer_index":2,"answer_letter":"C","rationale":"Oxygenation and ventilation are different problems."},{"number":82,"chapter":"Ch. 42","topic":"Assessment","stem":"A common oxygen indication threshold is:","options":["SpO2 100% on room air","RR below 12 only","PaO2 <60 mmHg or SpO2 <90% on room air","FiO2 above 0.60 only"],"answer_index":2,"answer_letter":"C","rationale":"Also severe trauma, acute MI, shock, CO poisoning."},{"number":83,"chapter":"Ch. 42","topic":"Hazards","stem":"Oxygen toxicity risk rises mainly with:","options":["Helium density","FiO2 above about 0.50-0.60 prolonged","Low GSD","Any FiO2 for one minute"],"answer_index":1,"answer_letter":"B","rationale":"Use lowest effective FiO2; high FiO2 also causes absorption atelectasis."},{"number":84,"chapter":"Ch. 42","topic":"Targets","stem":"The SpO2 target for hypercapnia-risk patients is:","options":["88-92%","80-85%","100%","96-100%"],"answer_index":0,"answer_letter":"A","rationale":"Most adults target 92-96%; hypercapnia risk 88-92%."},{"number":85,"chapter":"Ch. 42","topic":"Protocol","stem":"Before titrating oxygen, the RT must confirm:","options":["Only one SpO2 reading","Current device is functioning and the trend with FiO2/device recorded","Cylinder color","Dose counter at zero"],"answer_index":1,"answer_letter":"B","rationale":"Never titrate against a displaced cannula."},{"number":86,"chapter":"Ch. 42","topic":"HFNC","stem":"HFNC prongs should occlude:","options":["Only one naris completely","The mouth","All of the nares","No more than about half the nares"],"answer_index":3,"answer_letter":"D","rationale":"Set flow first, then FiO2; loose fit is intended."},{"number":87,"chapter":"Ch. 42","topic":"HFNC failure","stem":"HFNC failure is suggested by:","options":["Bag deflating one-third","Falling RR and rising SpO2","Voice pitch change","Rising RR, falling SpO2 despite FiO2, asynchrony, falling ROX"],"answer_index":3,"answer_letter":"D","rationale":"Delayed intubation worsens outcomes; escalate on trend."},{"number":88,"chapter":"Ch. 42","topic":"ROX","stem":"ROX for SpO2 93%, FiO2 0.55, RR 30 is about:","options":["3.10","4.88","169","5.64"],"answer_index":3,"answer_letter":"D","rationale":"(93/0.55)/30 = 5.64, favorable but read by time/trend."},{"number":89,"chapter":"Ch. 42","topic":"ROX timing","stem":"ROX failure cutoffs are below:","options":["1.0 at 24 h only","2.85 at 2 h, 3.47 at 6 h, 3.85 at 12 h","5.64 at 2 h","4.88 at all times"],"answer_index":1,"answer_letter":"B","rationale":"ROX >=4.88 predicts success; cutoffs are time-specific."},{"number":90,"chapter":"Ch. 42","topic":"Hyperbaric","stem":"The absolute contraindication to hyperbaric oxygen is:","options":["Healing wound","Diabetes","Claustrophobia","Untreated pneumothorax"],"answer_index":3,"answer_letter":"D","rationale":"HBO also risks ear/sinus squeeze and pulmonary barotrauma."},{"number":91,"chapter":"Ch. 42","topic":"Heliox","stem":"Heliox loses benefit when the patient needs FiO2 above about:","options":["0.40","0.21","0.60","0.80"],"answer_index":0,"answer_letter":"A","rationale":"Helium carries no oxygen; switch to oxygen-based therapy."},{"number":92,"chapter":"Ch. 42","topic":"Heliox calculation","stem":"A 70:30 heliox flowmeter indicates 12 L/min. Actual flow is:","options":["19.2 L/min","16.8 L/min","21.6 L/min","12 L/min"],"answer_index":0,"answer_letter":"A","rationale":"12 x 1.6 = 19.2 L/min."},{"number":93,"chapter":"Ch. 42","topic":"iNO","stem":"Inhaled nitric oxide must be weaned gradually because abrupt withdrawal can cause:","options":["Nitrogen washout","Thrush","Rebound pulmonary hypertension/hypoxemia","Cylinder rupture"],"answer_index":2,"answer_letter":"C","rationale":"Monitor NO2 and methemoglobin continuously."},{"number":94,"chapter":"Ch. 42","topic":"Epoprostenol","stem":"Inhaled epoprostenol monitoring emphasizes:","options":["PISS pins and washer","BP, platelets/bleeding risk, and uninterrupted circuit delivery","Dose counter and priming","ROX only"],"answer_index":1,"answer_letter":"B","rationale":"Interruption stops therapy abruptly; deposits can foul filters/valves."},{"number":95,"chapter":"Ch. 42","topic":"Scenario","stem":"A patient says the inhaler no longer works. First, the RT should:","options":["Switch to heliox","Close the zone valve","Raise the dose immediately","Check adherence, observed technique, dose counter/expiration/priming/storage, disease status, device match"],"answer_index":3,"answer_letter":"D","rationale":"Technique decay is the most common cause of apparent drug failure."},{"number":96,"chapter":"Ch. 42","topic":"Scenario","stem":"New wheeze with falling SpO2 during aerosol therapy means:","options":["Add a second puff","Continue and document only","Stop treatment, sit patient up, give oxygen, reassess, notify provider","Increase driving flow to 15 L/min"],"answer_index":2,"answer_letter":"C","rationale":"New bronchospasm is an adverse effect until proven otherwise."},{"number":97,"chapter":"Ch. 42","topic":"Scenario","stem":"Saturation falls during transport. Priority order is:","options":["Change drug, then check probe","Close zone valve, then assess","Recalculate ROX first","Patient, probe, gas supply, connections/flow, swap/escalate"],"answer_index":3,"answer_letter":"D","rationale":"An empty/near-empty cylinder is the classic cause."},{"number":98,"chapter":"Ch. 42","topic":"Scenario","stem":"Work of breathing rises on oxygen and total flow is below demand. The judgment is:","options":["Device performance is inadequate; raise total flow/interface and escalate as needed","Lower FiO2 to raise total flow","Remove the reservoir bag","Disease is outrunning a correctly delivering device only"],"answer_index":0,"answer_letter":"A","rationale":"Judge total flow, seal, reservoir, and ordered FiO2 before blaming disease alone."},{"number":99,"chapter":"Ch. 42","topic":"Scenario","stem":"Oxygen can be discontinued when:","options":["Target saturation is maintained on room air at rest/activity with acceptable work of breathing","FiO2 reaches 0.60","SpO2 is high once on oxygen","The patient feels better"],"answer_index":0,"answer_letter":"A","rationale":"Wean above target; discontinue after sustained room-air trial."},{"number":100,"chapter":"Ch. 42","topic":"Memory challenge","stem":"Which set must be recalled cold for the final?","options":["NAC 10/20, Survanta 4 mL/kg, budesonide SVN, omalizumab injection","E 0.28/H 3.14, liquid 1 lb=344 L, pipeline 50 psig, PISS 2-5/CGA 540, targets 92-96 and 88-92","MMAD only, GSD only, color codes only","PEFR only and cylinder color"],"answer_index":1,"answer_letter":"B","rationale":"Redo calculations cold and recite device ranges/connections."},{"number": 101, "chapter": "Ch. 40", "topic": "PEFR % change", "stem": "PEFR % change is calculated as:", "options": ["((new − old) / old) × 100", "((old − new) / new) × 100", "(new / old) × 100", "new − old"], "answer_index": 0, "answer_letter": "A", "rationale": "PEFR % change = ((new − old) / old) × 100. The old (pre) value is always the denominator."},{"number": 102, "chapter": "Ch. 40", "topic": "PEFR % change", "stem": "PEFR rises from 200 to 260 L/min. Percent change is:", "options": ["23%", "60%", "30%", "130%"], "answer_index": 2, "answer_letter": "C", "rationale": "((260 − 200) / 200) × 100 = 60/200 × 100 = +30%."},{"number": 103, "chapter": "Ch. 41", "topic": "Cylinder duration", "stem": "Cylinder duration (minutes) is calculated as:", "options": ["(Psig × Flow) / CF", "((Psig − reserve) × CF) / Flow", "(Psig − reserve) / (CF × Flow)", "CF / Flow"], "answer_index": 1, "answer_letter": "B", "rationale": "Duration = ((Psig − reserve) × CF) / Flow. Subtract the reserve first, multiply by the cylinder factor, divide by flow."},{"number": 104, "chapter": "Ch. 41", "topic": "Cylinder factors", "stem": "The E cylinder factor (CF) is:", "options": ["3.14", "0.28", "1.8", "344"], "answer_index": 1, "answer_letter": "B", "rationale": "E cylinder CF = 0.28 L/psig. H cylinder CF = 3.14."},{"number": 105, "chapter": "Ch. 41", "topic": "Cylinder factors", "stem": "The H cylinder factor (CF) is:", "options": ["0.28", "1.6", "344", "3.14"], "answer_index": 3, "answer_letter": "D", "rationale": "H cylinder CF = 3.14 L/psig. E cylinder CF = 0.28."},{"number": 106, "chapter": "Ch. 42", "topic": "Heliox flow", "stem": "Heliox actual flow = flow × CF. An 80/20 heliox flowmeter indicates 10 L/min. Actual flow is:", "options": ["18 L/min", "10 L/min", "14 L/min", "5.6 L/min"], "answer_index": 0, "answer_letter": "A", "rationale": "Heliox Mixtures = flow × CF. 80/20 CF = 1.8, so 10 × 1.8 = 18 L/min."},{"number": 107, "chapter": "Ch. 42", "topic": "Heliox flow", "stem": "A 70/30 heliox flowmeter indicates 10 L/min. Actual flow is:", "options": ["18 L/min", "14 L/min", "16 L/min", "10 L/min"], "answer_index": 2, "answer_letter": "C", "rationale": "70/30 CF = 1.6, so actual flow = 10 × 1.6 = 16 L/min."},{"number": 108, "chapter": "Ch. 42", "topic": "Heliox flow", "stem": "A 60/40 heliox flowmeter indicates 10 L/min. Actual flow is:", "options": ["14 L/min", "16 L/min", "18 L/min", "24 L/min"], "answer_index": 0, "answer_letter": "A", "rationale": "60/40 CF = 1.4, so actual flow = 10 × 1.4 = 14 L/min."},{"number": 109, "chapter": "Ch. 42", "topic": "ROX index", "stem": "ROX = (SpO₂ / FiO₂) / RR. SpO₂ 92%, FiO₂ 0.40, RR 23 gives ROX of about:", "options": ["5.0", "10.0", "2.3", "230"], "answer_index": 1, "answer_letter": "B", "rationale": "(92 / 0.40) / 23 = 230 / 23 = 10.0."},{"number": 110, "chapter": "Ch. 42", "topic": "Air:O₂ ratio", "stem": "The air-to-oxygen ratio formula is:", "options": ["(FiO₂% − 21) / (100 − FiO₂%)", "100 / FiO₂%", "(100 − FiO₂%) / (FiO₂% − 21)", "FiO₂% / 21"], "answer_index": 2, "answer_letter": "C", "rationale": "Air:O₂ = (100 − FiO₂%) / (FiO₂% − 21), read as air parts : 1 part oxygen."},{"number": 111, "chapter": "Ch. 42", "topic": "Air:O₂ ratio", "stem": "At 28% oxygen, the air:O₂ ratio is:", "options": ["72:7 = 10.3:1", "28:21 = 1.3:1", "7:72 = 0.1:1", "100:28 = 3.6:1"], "answer_index": 0, "answer_letter": "A", "rationale": "(100 − 28) / (28 − 21) = 72/7 = 10.3:1."},{"number": 112, "chapter": "Ch. 42", "topic": "Total flow", "stem": "Total flow from an air-entrainment device equals:", "options": ["Oxygen flow ÷ air parts", "Oxygen flow × total mixture parts", "Air parts + oxygen flow", "FiO₂% × oxygen flow"], "answer_index": 1, "answer_letter": "B", "rationale": "Total Flow = oxygen flow × total mixture parts (air parts + 1 oxygen part)."},{"number": 113, "chapter": "Ch. 42", "topic": "Total flow", "stem": "Board example: 28% device, oxygen input 6 L/min. Total flow is:", "options": ["61.8 L/min", "16.8 L/min", "67.8 L/min", "36 L/min"], "answer_index": 2, "answer_letter": "C", "rationale": "6 × (10.3 + 1) = 6 × 11.3 = 67.8 L/min."},{"number": 114, "chapter": "Ch. 42", "topic": "Alveolar gas equation", "stem": "The alveolar gas equation is:", "options": ["PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R", "PAO₂ = PaO₂ − PaCO₂", "PAO₂ = FiO₂ × PB + PaCO₂", "PAO₂ = (SpO₂/FiO₂)/RR"], "answer_index": 0, "answer_letter": "A", "rationale": "PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R."},{"number": 115, "chapter": "Ch. 42", "topic": "Alveolar gas equation", "stem": "At sea level (PB 760, PH₂O 47, R 0.8), the alveolar gas equation becomes:", "options": ["PAO₂ = FiO₂ × 760 − PaCO₂", "PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂", "PAO₂ = FiO₂ × 47 − 0.8 × PaCO₂", "PAO₂ = FiO₂ × 713 + 1.25 × PaCO₂"], "answer_index": 1, "answer_letter": "B", "rationale": "760 − 47 = 713 and 1/0.8 = 1.25, so PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂."},{"number": 116, "chapter": "Ch. 42", "topic": "Alveolar gas equation", "stem": "Room-air anchor: PAO₂ with FiO₂ 0.21 and PaCO₂ 40 is about:", "options": ["60 mmHg", "150 mmHg", "100 mmHg", "235 mmHg"], "answer_index": 2, "answer_letter": "C", "rationale": "0.21 × 713 − 1.25 × 40 = 149.7 − 50 ≈ 100 mmHg."},{"number": 117, "chapter": "Ch. 42", "topic": "Alveolar gas equation", "stem": "FiO₂ 0.40 anchor: PAO₂ with PaCO₂ 40 is about:", "options": ["100 mmHg", "285 mmHg", "185 mmHg", "235 mmHg"], "answer_index": 3, "answer_letter": "D", "rationale": "0.40 × 713 − 50 = 285.2 − 50 ≈ 235 mmHg."},{"number": 118, "chapter": "Ch. 42", "topic": "A-a gradient", "stem": "A-a gradient = PAO₂ − PaO₂. If PAO₂ is 100 and PaO₂ is 80 mmHg, the gradient is:", "options": ["180 mmHg", "20 mmHg", "1.25 mmHg", "−20 mmHg"], "answer_index": 1, "answer_letter": "B", "rationale": "100 − 80 = 20 mmHg."},{"number": 119, "chapter": "Ch. 42", "topic": "A-a gradient", "stem": "Expected A-a gradient ≈ (age / 4) + 4. For a 40-year-old, expected is about:", "options": ["10 mmHg", "44 mmHg", "14 mmHg", "20 mmHg"], "answer_index": 2, "answer_letter": "C", "rationale": "(40 / 4) + 4 = 10 + 4 = 14 mmHg."},{"number": 120, "chapter": "Ch. 42", "topic": "A-a gradient", "stem": "A 40-year-old has a room-air A-a gradient of 20 mmHg. On 40% O₂, PAO₂ 235 and PaO₂ 90. Correct reading:", "options": ["Normal for age; 40% gradient is 145 mmHg", "Widened (expected ≈14); 40% gradient is 235 − 90 = 145 mmHg", "Widened; 40% gradient is 325 mmHg", "Normal; gradients do not change with FiO₂"], "answer_index": 1, "answer_letter": "B", "rationale": "Expected ≈14, so 20 is widened. On 40% O₂: 235 − 90 = 145 mmHg."},{"number": 121, "chapter": "Ch. 41", "topic": "Liquid oxygen", "stem": "Liquid O₂ amount of gas (L) is calculated as:", "options": ["[Liquid weight (lb) × 860] ÷ 2.5 lb/L", "Liquid lb × 0.28", "Liquid lb ÷ 344", "Psig × 3.14"], "answer_index": 0, "answer_letter": "A", "rationale": "Amount of gas (L) = [liquid weight (lb) × 860] ÷ 2.5 lb/L."},{"number": 122, "chapter": "Ch. 41", "topic": "Liquid oxygen", "stem": "The liquid O₂ shortcut is gas liters = liquid lb × 344 because:", "options": ["860 × 2.5 = 344", "860 ÷ 2.5 = 344", "344 is the H factor", "2.5 ÷ 860 = 344"], "answer_index": 1, "answer_letter": "B", "rationale": "860 ÷ 2.5 = 344, so gas liters = liquid lb × 344."},{"number": 123, "chapter": "Ch. 41", "topic": "Liquid oxygen", "stem": "10 lb of liquid oxygen gives how much gas?", "options": ["860 L", "2,500 L", "3,440 L", "344 L"], "answer_index": 2, "answer_letter": "C", "rationale": "10 × 344 = 3,440 L of gas."},{"number": 124, "chapter": "Ch. 41", "topic": "Liquid oxygen", "stem": "4 lb of liquid oxygen gives how much gas?", "options": ["1,376 L", "860 L", "3,440 L", "1,000 L"], "answer_index": 0, "answer_letter": "A", "rationale": "4 × 344 = 1,376 L of gas."},{"number": 125, "chapter": "Ch. 41", "topic": "Liquid oxygen", "stem": "Duration follow-through: 4 lb liquid O₂ at 3 L/min lasts about:", "options": ["115 min", "459 min", "1,376 min", "230 min"], "answer_index": 1, "answer_letter": "B", "rationale": "Minutes = gas liters ÷ flow = 1,376 ÷ 3 ≈ 459 min."}];
+var QMAP = {};
+QUESTIONS.forEach(function(q){ QMAP[q.number]=q; });
+
+var TOOLS = {
+  compass:{name:"Particle Pro — Deposition Compass",sub:"MMAD · GSD · where particles land",realm:"mistral",mark:"◉",img:"assets/creature-compass.webp",alt:"Painted compass-owl creature holding a brass particle-size dial"},
+  vhc:{name:"Puff — Inhaler & VHC Kit",sub:"pMDI · DPI · SMI · spacer / chamber",realm:"mistral",mark:"◎",img:"assets/creature-vhc.webp",alt:"Painted puffer creature with an inhaler and valved holding chamber"},
+  neb:{name:"Misty — Nebulizer & Albuterol Kit",sub:"jet · mesh · SPAG · PEFR % change",realm:"mistral",mark:"☁",img:"assets/creature-neb.webp",alt:"Painted mist-cloud nebulizer creature with a mask"},
+  cylinder:{name:"Tank — Cylinder & Liquid O₂ Kit",sub:"E = 0.28 · H = 3.14 · liquid O₂ 344 L/lb",realm:"gasworks",mark:"⬢",img:"assets/creature-cylinder.webp",alt:"Painted turtle creature carrying a green oxygen cylinder and gauge"},
+  connections:{name:"Link — Connections & Safety Kit",sub:"PISS · DISS · CGA 540 · zone valves",realm:"gasworks",mark:"⬣",img:"assets/creature-connections.webp",alt:"Painted octopus creature with medical-gas connectors on its arms"},
+  flow:{name:"Flo — Flow-Control Kit",sub:"restrictor · Bourdon · Thorpe tube · regulator",realm:"gasworks",mark:"≋",img:"assets/creature-flow.webp",alt:"Painted seahorse creature shaped like a Thorpe-tube flowmeter"},
+  lowflow:{name:"Cannula Crew — Low-Flow & Reservoir Kit",sub:"cannula · simple / partial / nonrebreather",realm:"summit",mark:"⌒",img:"assets/creature-lowflow.webp",alt:"Painted trio of nasal-cannula sprites riding oxygen tubing"},
+  entrainment:{name:"Venturi Vic — Air-Entrainment Kit",sub:"Venturi · blender · air:O₂ ratio · total flow",realm:"summit",mark:"⋈",img:"assets/creature-entrainment.webp",alt:"Painted fox creature wearing a Venturi mask with entrainment cones"},
+  hfnc:{name:"High-Flow Hana — HFNC & Specialty Kit",sub:"HFNC · heliox · iNO · epoprostenol · ROX · PAO₂ · A-a",realm:"summit",mark:"✦",img:"assets/creature-hfnc.webp",alt:"Painted high-flow water-dragon creature coiled in heated tubing"}
+};
+var SCENES = [
+  {title:"Clinic & home-care route",sub:"Chapter 40 · aerosol creatures",img:"assets/arena-clinic.jpg",alt:"Painted clinic garden with cottages and a winding path"},
+  {title:"Gas-room cavern",sub:"Chapter 41 · cylinders & alarms",img:"assets/arena-gas.jpg",alt:"Painted gas-room cavern with green cylinders, pipes and gauges"},
+  {title:"Ward & ICU terrace",sub:"Chapter 42 · oxygen devices",img:"assets/arena-ward.jpg",alt:"Painted ward terrace at dusk with beds, monitors and tubing vines"},
+  {title:"Night-shift league arena",sub:"Final · the charge RT",img:"assets/arena-night.jpg",alt:"Painted moonlit rooftop league arena with an oxygen-tank tower"},
+  {title:"League exam hall",sub:"100-question exam · the Exam Guardian",img:"assets/exam-hall.webp",alt:"Painted moonlit exam hall with desks, oxygen cylinders and a round moon window"}
+];
+var EXAM_GUARDIAN = {img:"assets/opp-exam.webp",label:"Exam Guardian",alt:"Painted paper dragon exam guardian with spectacles, a pencil lance and a clipboard shield"};
+var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function loopMedia(loop,poster,alt,cls){
+  if(REDUCED_MOTION||!loop) return '<img class="'+(cls||"")+'" src="'+poster+'" alt="'+esc(alt)+'" decoding="async">';
+  return '<video class="'+(cls||"")+'" src="'+loop+'" poster="'+poster+'" autoplay muted loop playsinline preload="metadata" aria-label="'+esc(alt)+'"></video>';
+}
+function toolFor(n){
+  if(n<=13) return "compass";
+  if(n<=20) return "vhc";
+  if(n<=34) return "neb";
+  if(n<=39) return "connections";
+  if(n<=45) return "cylinder";
+  if(n<=55) return "connections";
+  if(n<=60) return "flow";
+  if(n<=66) return "cylinder";
+  if(n<=70) return "lowflow";
+  if(n<=76) return "entrainment";
+  if(n===77) return "lowflow";
+  if(n<=80) return "entrainment";
+  if(n<=85) return "lowflow";
+  if(n<=100) return "hfnc";
+  if(n<=102) return "neb";
+  if(n<=105) return "cylinder";
+  if(n<=109) return "hfnc";
+  if(n<=113) return "entrainment";
+  if(n<=120) return "hfnc";
+  return "cylinder";
+}
+var REALMS = [
+{
+  id:"mistral", ch:"Chapter 40", title:"Clinic & Home-Care Route", topic:"Aerosol therapy — clinic, home, ED & ward",
+  guide:"Maya Torres, RRT", role:"Aerosol & inhaler-clinic preceptor", img:"assets/char-maya.webp", pos:"68% 32%",
+  alt:"Maya Torres, RRT, painted goth trainer with teal-accented jacket and stethoscope",
+  scene:"assets/arena-clinic.jpg", loop:"assets/loop-clinic.mp4", sceneAlt:"Painted clinic garden arena with cottages and a winding path",
+  gauge:"Airway-opening gauge", badge:"Clinic & Home Badge", color:"#2ee6c8",
+  intro:"Work Maya's route: asthma and COPD clinic in the morning, home visits after lunch, and an ED call when a severe attack rolls in. Your weapon is particle size — get 1–5 µm to the small airways, keep big droplets out of the throat, and match the inhaler or nebulizer to the sick patient in front of you. Clear each case to catch its creature for your party.",
+  stages:[
+    {title:"Clinic Room 1: The Inhaler That Misses",boss:"Poor Lung Deposition",case:"Asthma/COPD clinic — Mr. Alvarez, 68, uses his inhaler every day and still wheezes. Where is the dose actually going?",mark:"☁",qs:[1,2,3,4,5,6,7],
+     learn:["An aerosol is solid or liquid particles suspended in a gas. Output = mass/volume leaving the device per time; emitted dose = total mass leaving; inhaled mass = the portion the patient actually inhales.","Respirable mass is the inhaled portion about 0.5–5 µm that can reach the lower airways. Inhaled mass is always less than emitted dose — drug is lost to the device, the room, and exhalation.","MMAD is the diameter that splits the aerosol mass in half; target about 1–5 µm. A larger GSD means a wider size spread and less mass in the respirable range, so lung delivery falls."],
+     say:"Say the ledger out loud: output, emitted dose, inhaled mass, respirable mass — and what MMAD and GSD each tell you.",
+     sayAnswer:"Output = rate leaving the device. Emitted dose = total leaving. Inhaled mass = portion inhaled. Respirable mass = inhaled 0.5–5 µm portion reaching lower airways. MMAD splits mass in half (target 1–5 µm); bigger GSD = wider spread, less respirable mass."},
+    {title:"Peds Clinic: Big Droplets, Small Airways",boss:"Upper-Airway Impaction",case:"Pediatric clinic — a 7-year-old with asthma coughs through every treatment. Particle size and breathing pattern are deciding where the drug lands.",mark:"⬢",qs:[8,9,10,11,12,13],
+     learn:["Inertial impaction: particles >5 µm slam into the nose, mouth, pharynx, and bifurcations — worse at high flow.","Sedimentation: 1–5 µm particles settle in small airways; a 5–10 s breath-hold increases it. Brownian diffusion: <0.5 µm particles wander in alveoli and small airways, and many are exhaled.","Best peripheral pattern: slow, deep inhalation plus breath-hold. Aging matters too — droplets evaporate and shrink in dry/warm gas, while hygroscopic particles grow in the nearly 100% humid airway."],
+     say:"Name the three deposition mechanisms with their size ranges, then the breathing pattern that gets drug to the small airways.",
+     sayAnswer:"Impaction >5 µm (upper airway/bifurcations). Sedimentation 1–5 µm (small airways, breath-hold helps). Diffusion <0.5 µm (alveoli, many exhaled). Slow deep inhalation + 5–10 s breath-hold maximizes peripheral deposition."},
+    {title:"Home Visit: Inhaler Technique Check",boss:"Hand–Breath Mismatch",case:"Patient's home — Mrs. Chen, 74, has stiff hands and poor coordination with her pMDI, and her grandson can't drive a DPI. Match each patient to a device.",mark:"✧",qs:[14,15,16,17,18,19,20],
+     learn:["pMDI's biggest failure point is hand–breath coordination. Prime it to clear the metering valve, watch the dose counter, and replace it at zero.","A DPI needs about 30–60 L/min of inspiratory flow — a weak patient cannot drive it — and never exhale into the device. An SMI/Respimat gives a slow, soft mist.","A spacer slows the plume; a valved holding chamber (VHC) adds a one-way valve. Wash a VHC with dilute detergent and air-dry to cut static. After inhaled corticosteroids: rinse and spit to prevent thrush and dysphonia."],
+     say:"Match the failure to the fix: poor coordination, weak inspiratory effort, mouth deposition from ICS.",
+     sayAnswer:"Poor coordination → VHC, SMI, or nebulizer. Weak effort → nebulizer with tidal breathing (DPI needs 30–60 L/min). ICS mouth deposition → spacer plus rinse-and-spit."},
+    {title:"Home Nebulizer Tune-Up",boss:"The 25-Minute Treatment",case:"Home care — a COPD patient's nebulizer treatment now takes 25 minutes and leaves drug in the cup. Check the setup before you change the dose.",mark:"≋",qs:[21,22,23,24,25,26],
+     learn:["Small-volume jet nebulizer: driving flow 6–8 L/min, fill 3–5 mL, residual 0.5–1 mL, about 10 min for 3 mL. Residual volume is drug that never leaves the cup.","Breath-enhanced/actuated designs cut exhalation waste, but actuated types need patient trigger effort.","Ultrasonic nebulizers heat the solution — never for dornase alfa or budesonide suspension. Vibrating mesh has low residual and is preferred in ventilator circuits. The SPAG delivers ribavirin 12–18 h/day and needs containment."],
+     say:"Recite the jet-nebulizer numbers and the two drugs an ultrasonic nebulizer must never carry.",
+     sayAnswer:"6–8 L/min, fill 3–5 mL, residual 0.5–1 mL, ~10 min for 3 mL. Ultrasonic (heats) must not be used for dornase alfa or budesonide suspension."},
+    {title:"Three Patients, Three Devices",boss:"Wrong Device Match",case:"Clinic, home, and ICU — a crying toddler, a weak elder, and a ventilated patient all need aerosol therapy, and none of them needs the same setup.",mark:"◎",qs:[27,28,29,30,31],
+     learn:["A home treatment that suddenly takes much longer: check the driving flow / gas source and the nebulizer first, before changing dose or device.","Too weak for a DPI → nebulizer with tidal breathing. Poor coordination → VHC, SMI, or nebulizer first.","Crying and mask leaks sharply cut pediatric deposition; blow-by is not a substitute for a sealed mask. An HME in line filters aerosol — remove or bypass it during ventilator treatments."],
+     say:"A crying toddler, a weak elder, and a ventilated patient walk in. What does each one get, and what do you remove?",
+     sayAnswer:"Sealed mask and calm tidal breathing for the child (no blow-by). Nebulizer for the weak patient. Remove/bypass the HME during ventilator aerosol delivery."},
+    {title:"ED: Continuous Albuterol",boss:"Severe Asthma Attack",case:"Emergency department — a young adult in a severe asthma attack is on continuous albuterol. Judge it by numbers, and watch the heart rate.",mark:"ϟ",qs:[32,33,34],
+     learn:["Continuous albuterol is judged objectively by PEFR and airway-pressure trends — not by how the mist looks.","Monitor HR/BP, and with prolonged therapy potassium, glucose, and lactate. A rising heart rate / arrhythmia is an adverse effect that requires action.","PEFR % change = (post − pre) ÷ pre × 100. From 240 to 300 L/min: 60 ÷ 240 = +25%."],
+     say:"Work the PEFR change from 240 to 300, and name what you trend during continuous albuterol.",
+     sayAnswer:"+25%. Trend PEFR/airway pressures, HR/BP, and K⁺/glucose/lactate when therapy is prolonged."},
+    {title:"Asthma Clinic: Did the Treatment Work?",boss:"PEFR Percent Puzzle",case:"Asthma clinic — peak flow before and after treatment is on the chart. Percent change, with the right denominator, tells the story.",mark:"%",qs:[101,102],
+     learn:["PEFR % change = ((new − old) / old) × 100. The old (pre-treatment) value is always the denominator — dividing by the new value is the classic trap.","Worked anchors: 240 → 300 L/min is (60/240) × 100 = +25%. 200 → 260 L/min is (60/200) × 100 = +30%. Same 60 L/min rise, different percent, because the starting point differs."],
+     say:"State the PEFR % formula and work 200 → 260 cold.",
+     sayAnswer:"((new − old) / old) × 100. (260 − 200)/200 × 100 = +30%."}
+  ]
+},
+{
+  id:"gasworks", ch:"Chapter 41", title:"Hospital Gas Room & Transport", topic:"Medical gases, cylinders & flow control",
+  guide:"Marcus Bell, RRT", role:"Medical-gas & transport preceptor", img:"assets/char-marcus.webp", pos:"63% 30%",
+  alt:"Marcus Bell, RRT, painted goth trainer with copper-accented jacket and gauge charm",
+  scene:"assets/arena-gas.jpg", loop:"assets/loop-gas.mp4", sceneAlt:"Painted gas-room cavern arena with cylinders, pipes and gauges",
+  gauge:"Gas-safety gauge", badge:"Hospital Gas-Safety Badge", color:"#f0a35e",
+  intro:"Shadow Marcus from the hospital gas room to the ED wall outlets, the ICU, an interfacility transport, and a home-oxygen delivery. Gas is stored energy: read the label, respect the pressure, know which connection fits which gas — and never let a transport outrun the cylinder math. Clear each case to catch its creature.",
+  stages:[
+    {title:"Hospital Gas Room Rounds",boss:"The Mystery Cylinder",case:"Hospital gas room — full and empty cylinders, a home concentrator question, and a cylinder nobody can identify by color. Labels and storage keep patients safe.",mark:"⬣",qs:[35,36,37,38,39],
+     learn:["Fractional distillation yields about 99.5% liquid oxygen. PSA concentrators use zeolite to adsorb nitrogen and yield about 90–96% O₂; output falls with clogged filters, worn sieve beds, altitude, and high flow demand.","Oxygen supports combustion but does not itself burn. Helium contains no oxygen and flowmeters misread heliox; nitric oxide forms NO₂/methemoglobin and abrupt withdrawal can rebound.","Identify cylinders by the label, never color alone. Store upright, chained, capped; segregate full from empty; keep away from heat, oil, and grease."],
+     say:"Distillation vs PSA: purity and mechanism. Then: how do you legally identify a cylinder?",
+     sayAnswer:"Distillation ≈99.5% liquid O₂. PSA zeolite adsorbs nitrogen → 90–96% O₂. Identify by label, never color alone."},
+    {title:"ICU Cylinder & Liquid O₂ Check",boss:"Pressure-vs-Contents Mix-Up",case:"ICU and home oxygen — a liquid system whose gauge barely moves, and relief devices that each answer a different emergency.",mark:"⬢",qs:[40,41,42,43,44,45],
+     learn:["Compressed gas: gauge pressure falls proportionally as contents are used. Liquid O₂ pressure stays nearly constant while liquid remains — judge contents by weight/contents gauge. 1 lb liquid O₂ = 344 L gas; 1 L liquid = 860 L gas. Liquid CO₂ contents by weight only.","Frangible disk: bursts on excess pressure, one-time. Fusible plug: melts about 208–220 °F on excess temperature.","Spring-loaded relief valve: vents on excess pressure and reseats, so it can work again."],
+     say:"Pressure, temperature, or reseat — assign each relief device its trigger, and say how liquid contents are judged.",
+     sayAnswer:"Disk = excess pressure, one-time. Fusible plug = excess temperature (~208–220 °F). Spring-loaded = vents and reseats. Liquid contents by weight (1 lb O₂ = 344 L)."},
+    {title:"ED Wall Outlets & Zone Valves",boss:"Wrong-Gas Connection Risk",case:"Emergency department — wall outlets, small-cylinder yokes, and a zone valve someone wants to close. Every connection is gas-specific for a reason.",mark:"⚿",qs:[46,47,48,49,50],
+     learn:["PISS serves small cylinders (A–E); oxygen pins are positions 2 and 5, and the washer makes the seal.","DISS gives gas-specific threaded connections at low-pressure outlets so the wrong gas cannot connect. CGA 540 is the large-cylinder oxygen connection, right-hand thread.","Pipeline working pressure is about 50 psig. Zone valves isolate areas — closing one cuts downstream gas, so close only when directed."],
+     say:"PISS, DISS, CGA 540: where does each live, and what are the oxygen pin positions?",
+     sayAnswer:"PISS = small cylinders A–E, O₂ pins 2 and 5. DISS = low-pressure gas-specific threads. CGA 540 = large-cylinder oxygen. Pipeline ≈50 psig."},
+    {title:"Central Supply Alarm",boss:"Gas-Supply Emergency",case:"Hospital-wide — an unreadable label, a leaking regulator, a greasy fitting, then the central supply falters with critical patients on the unit. First moves matter.",mark:"!",qs:[51,52,53,54,55],
+     learn:["Unreadable label → do not use it; quarantine the cylinder. Leaking regulator → close the cylinder valve first, check the washer, and remove it from service if it still leaks.","Oil or grease on a high-pressure fitting can ignite by adiabatic compression — do not connect a contaminated fitting.","Central supply loss → critical patients to cylinders, hand-ventilate, notify leadership/provider/facilities. Home concentrator worsening → protect the patient with known-good O₂ and escalate first, then troubleshoot."],
+     say:"Four alarms: unreadable label, leaking yoke, greasy fitting, dead central supply. First move for each?",
+     sayAnswer:"Quarantine it. Close cylinder valve first. Do not connect — adiabatic-compression ignition risk. Cylinders + hand-ventilation for critical patients, notify leadership/facilities."},
+    {title:"Ward Flowmeter Trouble",boss:"Backpressure False Reading",case:"Medical ward — a flowmeter reading nobody trusts, tubing kinked downstream, and a regulator being blamed for a flow problem.",mark:"≋",qs:[56,57,58,59,60],
+     learn:["A restrictor sets flow with a fixed orifice at preset flows. A Bourdon gauge works in any position, but downstream resistance makes it read falsely high.","Compensated Thorpe tube: needle valve downstream, tube at 50 psig, indicated = actual — but it must stay upright because the float rides gravity. Uncompensated Thorpe (valve upstream) is falsified by downstream resistance.","A regulator reduces cylinder pressure to about 50 psig; by itself it controls pressure, not flow."],
+     say:"Which flowmeter lies under backpressure, which tells the truth but must stand upright, and what does a regulator actually control?",
+     sayAnswer:"Bourdon reads falsely high with downstream resistance. Compensated Thorpe reads true but must be upright. Regulator controls pressure (~50 psig), not flow alone."},
+    {title:"Transport Run: Will the Tank Last?",boss:"Empty-Tank Risk",case:"Interfacility transport — a patient on oxygen, a long hallway, an elevator wait, and one E cylinder. Do the math before you roll.",mark:"Σ",qs:[61,62,63,64,65,66],
+     learn:["Duration = [(pressure − reserve) × factor] ÷ flow. E = 0.28, H = 3.14. Reserve is not planned spending.","Anchors: E at 1,850, reserve 250, 5 L/min → 89.6 min. H at 2,100, reserve 300, 9 L/min → 628 min. E trip 1,650/200/7 → 58 min, not enough for 65.","Cylinder counts round up; available trip time rounds down. 9 L/min × 85 min needs 765 L; one usable E gives 518 L, so take 2. Liquid: 4 lb at 3 L/min → about 459 min."],
+     say:"Write the duration formula with both factors, then the rounding rules.",
+     sayAnswer:"[(P − reserve) × factor] ÷ flow; E = 0.28, H = 3.14. Round cylinder counts up, trip time down; never spend the reserve."},
+    {title:"Home Oxygen Delivery: Liquid O₂",boss:"Reserve & Liquid Math",case:"Patient's home — a liquid-oxygen system to check and a trip to plan. Weight, factors, and reserve decide how far this patient can go.",mark:"Σ",qs:[103,104,105,121,122,123,124,125],
+     learn:["Duration = ((Psig − reserve) × CF) / Flow. Subtract the reserve before anything else — spent reserves strand patients mid-transport.","Cylinder factors: E cylinder CF = 0.28; H cylinder CF = 3.14.","Liquid O₂: amount of gas (L) = [liquid weight (lb) × 860] ÷ 2.5 lb/L. Shortcut: gas liters = liquid lb × 344, because 860 ÷ 2.5 = 344.","Liquid anchors: 10 lb → 3,440 L of gas; 4 lb → 1,376 L of gas. Duration follow-through: minutes = gas liters ÷ flow, so 4 lb at 3 L/min ≈ 459 min."],
+     say:"Recite the duration formula, both cylinder factors, the liquid formula with its shortcut, and both liquid anchors.",
+     sayAnswer:"((Psig − reserve) × CF) / Flow; E = 0.28, H = 3.14. Liquid gas (L) = [lb × 860] ÷ 2.5 = lb × 344. 10 lb → 3,440 L; 4 lb → 1,376 L (≈459 min at 3 L/min)."}
+  ]
+},
+{
+  id:"summit", ch:"Chapter 42", title:"ED, Ward & ICU Oxygen Unit", topic:"Oxygen delivery, assessment & specialty therapy",
+  guide:"Sana Patel, RRT", role:"Critical-care oxygen preceptor", img:"assets/char-sana.webp", pos:"36% 30%",
+  alt:"Sana Patel, RRT, wearing a mauve hijab and holding a bag-valve mask in an ICU with ventilators behind her",
+  scene:"assets/arena-ward.jpg", loop:"assets/loop-ward.mp4", sceneAlt:"Painted ward and ICU terrace arena at dusk",
+  gauge:"Titration gauge", badge:"ICU Oxygen Badge", color:"#ffc857",
+  intro:"Round with Sana through the ED, the ward, step-down, and the ICU. Every oxygen device is a promise about FiO₂ — know which promises hold when a sick patient's breathing pattern changes, titrate to target instead of habit, and catch the device that solves each case.",
+  stages:[
+    {title:"Ward Rounds: Pick the Oxygen Device",boss:"Variable-FiO₂ Fog",case:"Medical ward — four hypoxemic patients, four different devices. Flows and FiO₂ from your class deck, matched to each patient.",mark:"⌒",qs:[67,68,69,70,71,72],
+     learn:["Deck values win: nasal cannula ¼–8 L/min, FiO₂ 0.24–0.40, estimate 21% + 4%/L, humidify above 4 L/min. Simple mask 5–10 L/min, FiO₂ about 0.35–0.50, minimum 5 to flush CO₂.","Partial rebreather: minimum 10 L/min, no valves, FiO₂ 0.40–0.70, bag deflates no more than about one-third. Nonrebreather: 10–15 L/min, FiO₂ about 0.60–0.80+, one-way valves — never leave a valved mask on without flow.","Venturi/air-entrainment mask: FiO₂ 0.24–0.50 fixed by shear forces at the jet boundary. On an air-entrainment nebulizer, total flow falls as the FiO₂ setting rises."],
+     say:"Recite the deck chart: cannula, simple mask, partial rebreather, nonrebreather — flows and FiO₂.",
+     sayAnswer:"Cannula ¼–8 L/min, 0.24–0.40, humidify >4. Simple mask 5–10, ~0.35–0.50, min 5. Partial rebreather min 10, no valves, 0.40–0.70. Nonrebreather 10–15, ~0.60–0.80+, one-way valves."},
+    {title:"Step-Down: Covered Entrainment Ports",boss:"FiO₂ That Won't Stay Fixed",case:"Step-down unit — a blanket over the Venturi ports and a blender alarm. Fixed performance is a promise that can break.",mark:"⋈",qs:[73,74,75,76],
+     learn:["A blender mixes 50-psig air and O₂; if one gas fails it delivers 0.21 or 1.00 — know which way it fails.","Low-flow FiO₂ varies with the patient's breathing pattern; reservoir systems raise FiO₂ but still vary with leaks.","Fixed performance requires total flow ≥ peak inspiratory flow. Obstructed entrainment ports or downstream obstruction → FiO₂ rises and total flow falls."],
+     say:"What makes performance 'fixed', and what happens when entrainment ports get covered?",
+     sayAnswer:"Total flow at or above peak inspiratory flow. Blocked ports/downstream obstruction: FiO₂ rises, total flow falls."},
+    {title:"Respiratory Office: Ratio & Total Flow",boss:"Air:O₂ Ratio Puzzle",case:"Between patients — a cannula estimate, a 28% entrainment setup, and total-flow math that decides whether the device meets demand.",mark:"÷",qs:[77,78,79,80],
+     learn:["Cannula estimate: 21% + 4% per L/min. At 4 L/min → 37%.","Air:O₂ ratio = (100 − FiO₂%) : (FiO₂% − 21). At 28%: 72:7 = 10.3:1. Total flow = O₂ flow × (air parts + 1); 28% at 6 L/min → 67.8 L/min.","At 60% the ratio is about 1:1, so 15 L/min O₂ gives total flow about 30 L/min — below a peak inspiratory flow of 45, the patient entrains room air and FiO₂ falls."],
+     say:"Do all three: cannula at 4, ratio at 28%, total flow for 28% at 6 L/min O₂.",
+     sayAnswer:"37%. 72:7 = 10.3:1. Total flow 6 × 11.3 = 67.8 L/min."},
+    {title:"Ward: Titrate to Target",boss:"Hypoxemia vs Hypoventilation",case:"Medical ward — saturations drifting both ways, a COPD patient who needs a lower target, and a cannula that isn't on the patient at all.",mark:"◎",qs:[81,82,83,84,85],
+     learn:["Oxygenation = PaO₂/SpO₂; ventilation = PaCO₂/minute ventilation. Oxygen treats hypoxemia, not hypoventilation.","Indications include PaO₂ <60 or SpO₂ <90% on room air, severe trauma, acute MI, shock, CO poisoning. Targets: most adults 92–96%; hypercapnia risk 88–92%.","Toxicity risk rises with FiO₂ >0.50–0.60 prolonged; absorption atelectasis comes from nitrogen washout — use the lowest effective FiO₂. Before titrating, confirm the device is actually on the patient; never titrate against a displaced cannula."],
+     say:"Targets for most adults vs hypercapnia risk — and what oxygen does not fix.",
+     sayAnswer:"92–96% for most adults; 88–92% with hypercapnia risk. O₂ treats hypoxemia, not hypoventilation (PaCO₂)."},
+    {title:"ICU: HFNC & Specialty Gases",boss:"Rising Work of Breathing",case:"ICU — a hypoxemic patient on high-flow, heliox and inhaled pulmonary vasodilators on the orders, and a ROX index to trend.",mark:"✦",qs:[86,87,88,89,90,91,92,93,94],
+     learn:["HFNC: heated, humidified flow to about 60 L/min washes out dead space, stabilizes FiO₂, adds small positive pressure. Prongs occlude no more than about half the nares; set flow first, then FiO₂.","ROX = (SpO₂/FiO₂) ÷ RR at 2/6/12 h; ≥4.88 favorable; failure below 2.85 (2 h), 3.47 (6 h), 3.85 (12 h). Anchor: 93/0.55/30 = 5.64. Failure signs: rising RR, falling SpO₂ despite FiO₂, asynchrony/accessory use, falling ROX.","HBO: 100% O₂ at 2–3 ATA; untreated pneumothorax is the absolute contraindication. Heliox 80:20/70:30/60:40 lowers density, fails when FiO₂ need exceeds about 0.40; actual flow = indicated × 1.8/1.6/1.4 (70:30 at 12 → 19.2). iNO 5–40 ppm: monitor NO₂/methemoglobin, wean gradually. Epoprostenol: watch BP and platelets/bleeding; avoid interruption."],
+     say:"ROX formula, the favorable cutoff, the three failure cutoffs — then the heliox multipliers.",
+     sayAnswer:"ROX = (SpO₂/FiO₂)/RR; ≥4.88 favorable; failure <2.85 at 2 h, <3.47 at 6 h, <3.85 at 12 h. Heliox actual = indicated × 1.8 (80:20), 1.6 (70:30), 1.4 (60:40)."},
+    {title:"Night Shift: Patient First",boss:"Clinical Deterioration",case:"Night shift — an inhaler that 'stopped working', a reaction mid-treatment, and a desaturation during transport. Patient first, device second, drug last.",mark:"➤",qs:[95,96,97,98,99,100],
+     learn:["Inhaler 'not working' → check adherence, observed technique, dose counter/expiration/priming/storage, disease status, and device–patient match before changing the drug.","New bronchospasm or falling SpO₂ during aerosol → stop, sit up, oxygen, reassess, notify. Transport desaturation → patient, probe, gas supply, connections/flow, then swap/escalate.","Work of breathing rising with total flow below demand → the disease is outrunning the device; escalate (HFNC/NIV/intubation) and notify the provider. Improving patient → wean FiO₂ before flow where the device allows; discontinue only after a sustained room-air trial at target."],
+     say:"Patient first, device second, drug last — walk the transport-desaturation order and the stop rule for aerosol reactions.",
+     sayAnswer:"Transport: patient → probe → gas supply → connections/flow → swap/escalate. Aerosol reaction: stop, sit up, O₂, reassess, notify."},
+    {title:"ED: Heliox & ROX Check",boss:"Mixture Math on Shift",case:"Emergency department — heliox mixtures with correction factors, a ROX to calculate, and the 28% total-flow board math.",mark:"÷",qs:[106,107,108,109,110,111,112,113],
+     learn:["Heliox Mixtures = flow × CF (actual flow). Factors: 80/20 CF 1.8; 70/30 CF 1.6; 60/40 CF 1.4. At an indicated 10 L/min that is 18, 16, and 14 L/min actual.","ROX = (SpO₂ / FiO₂) / RR. Anchor: (92 / 0.40) / 23 = 10.0.","Air:O₂ = (100 − FiO₂%) / (FiO₂% − 21). The 28% example: (100 − 28)/(28 − 21) = 72/7 = 10.3:1.","Total Flow = oxygen flow × total mixture parts. Board math with oxygen input 6 L/min at 28%: 6 × (10.3 + 1) = 6 × 11.3 = 67.8 L/min."],
+     say:"All four: heliox factors, ROX, the 28% ratio, and the board total-flow math.",
+     sayAnswer:"Heliox actual = indicated × 1.8 (80/20), 1.6 (70/30), 1.4 (60/40). ROX = (SpO₂/FiO₂)/RR. 28%: 72/7 = 10.3:1. Total flow 6 × 11.3 = 67.8 L/min."},
+    {title:"ICU Blood Gas Rounds",boss:"Widened A–a Gradient",case:"ICU rounds — arterial blood gases on the screen. PAO₂ and the A–a gradient separate hypoventilation from a lung that can't transfer oxygen.",mark:"△",qs:[114,115,116,117,118,119,120],
+     learn:["Alveolar gas equation: PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R. At sea level (PB 760, PH₂O 47, R 0.8): PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂.","Anchors (PaCO₂ 40): room air 0.21 × 713 − 1.25 × 40 ≈ 100 mmHg; FiO₂ 0.40: 0.40 × 713 − 50 ≈ 235 mmHg.","A-a gradient = PAO₂ − PaO₂. Expected A-a gradient ≈ (age / 4) + 4.","Age 40: expected ≈ 14 mmHg, so a room-air gradient of 20 is widened; on 40% O₂, 235 − 90 = 145 mmHg."],
+     say:"Sea-level PAO₂ equation, both anchors, the A-a formula, and the age-40 expected value.",
+     sayAnswer:"PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂. Room air ≈100; FiO₂ 0.40 ≈235. A-a = PAO₂ − PaO₂; expected ≈ (age/4) + 4, so age 40 ≈14 and 20 is widened."}
+  ]
+}
+];
+
+/* Condition monsters: painted opponents for every encounter,
+   plus the Night-Shift charge RT. */
+var OPPONENTS = {
+  mistral:[
+    ["deposition","Deposition Blob","Painted green mucus-blob monster with oversized aerosol droplets"],
+    ["impaction","Impaction Arch","Painted boulder monster blocking a narrow airway arch"],
+    ["phantom","Mismatch Phantom","Painted phantom mask monster in swirling diluted oxygen"],
+    ["deposition","Deposition Blob","Painted green mucus-blob monster with oversized aerosol droplets"],
+    ["impaction","Impaction Arch","Painted boulder monster blocking a narrow airway arch"],
+    ["asthma","Asthma Storm","Painted storm-cloud asthma monster with wheezing lightning"],
+    ["asthma","Asthma Storm","Painted storm-cloud asthma monster with wheezing lightning"]
+  ],
+  gasworks:[
+    ["cylinder","Cylinder Golem","Painted gas-cylinder golem with a blank label plate"],
+    ["cylinder","Cylinder Golem","Painted gas-cylinder golem with a blank label plate"],
+    ["alarm","Alarm Panel Monster","Painted alarm-panel monster with glowing red warning eyes"],
+    ["alarm","Alarm Panel Monster","Painted alarm-panel monster with glowing red warning eyes"],
+    ["transport","Transport Tank Beast","Painted transport-tank beast with a gauge on its back"],
+    ["transport","Transport Tank Beast","Painted transport-tank beast with a gauge on its back"],
+    ["cylinder","Cylinder Golem","Painted gas-cylinder golem with a blank label plate"]
+  ],
+  summit:[
+    ["phantom","Variable-FiO₂ Phantom","Painted phantom mask monster in swirling diluted oxygen"],
+    ["phantom","Variable-FiO₂ Phantom","Painted phantom mask monster in swirling diluted oxygen"],
+    ["phantom","Variable-FiO₂ Phantom","Painted phantom mask monster in swirling diluted oxygen"],
+    ["hypoxemia","Hypoxemia Wraith","Painted blue hypoxemia wraith with a falling saturation orb"],
+    ["hypoxemia","Hypoxemia Wraith","Painted blue hypoxemia wraith with a falling saturation orb"],
+    ["hypoxemia","Hypoxemia Wraith","Painted blue hypoxemia wraith with a falling saturation orb"],
+    ["hypoxemia","Hypoxemia Wraith","Painted blue hypoxemia wraith with a falling saturation orb"],
+    ["gradient","A–a Gradient Dragon","Painted dragon with one gold alveolar wing and one red arterial wing"]
+  ]
+};
+var FINAL_OPPONENT = ["charge","Night-shift charge RT","Painted goth charge RT trainer in a long black coat with gold trim"];
+function opponentObj(a){
+  var img=a[0]==="charge"?"assets/char-charge.webp":"assets/opp-"+a[0]+".webp";
+  return {img:img,label:a[1],alt:a[2]};
+}
+function opponentForStage(r,i){return opponentObj(OPPONENTS[r.id][i]);}
+function stageForQuestion(n){
+  for(var i=0;i<REALMS.length;i++){var r=REALMS[i];
+    for(var j=0;j<r.stages.length;j++)
+      if(r.stages[j].qs.indexOf(n)>=0) return {realm:r,stage:r.stages[j],idx:j};}
+  return null;
+}
+
+var state = {
+  screen:"home", realmId:null, stageIdx:0, phase:"learn", storyPage:0, pick:"mistral",
+  playerName:"Alex", sound:true, resetArmed:false,
+  xp:0, streak:0, bestStreak:0, firstCorrect:0, firstTotal:0,
+  done:{}, badges:{}, tools:{}, toolXp:{}, misses:{}, seen:{},
+  battle:null, sayRevealed:false,
+  exam:null, examBest:null, examAttempts:0, examLast:null, examResult:null, examNav:false, examConfirm:false
+};
+var FORMULAS = [{"name": "PEFR % change", "eq": "((new − old) / old) × 100", "realm": "mistral", "stage": 6, "q": 101}, {"name": "PEFR worked example 200 → 260 = +30%", "eq": "(60 / 200) × 100", "realm": "mistral", "stage": 6, "q": 102}, {"name": "Cylinder duration", "eq": "((Psig − reserve) × CF) / Flow", "realm": "gasworks", "stage": 6, "q": 103}, {"name": "E cylinder factor", "eq": "CF = 0.28", "realm": "gasworks", "stage": 6, "q": 104}, {"name": "H cylinder factor", "eq": "CF = 3.14", "realm": "gasworks", "stage": 6, "q": 105}, {"name": "Heliox mixtures", "eq": "actual flow = flow × CF · 80/20 CF 1.8", "realm": "summit", "stage": 6, "q": 106}, {"name": "Heliox 70/30", "eq": "CF 1.6", "realm": "summit", "stage": 6, "q": 107}, {"name": "Heliox 60/40", "eq": "CF 1.4", "realm": "summit", "stage": 6, "q": 108}, {"name": "ROX index", "eq": "(SpO₂ / FiO₂) / RR", "realm": "summit", "stage": 6, "q": 109}, {"name": "Air:O₂ ratio", "eq": "(100 − FiO₂%) / (FiO₂% − 21)", "realm": "summit", "stage": 6, "q": 110}, {"name": "28% example", "eq": "(100−28)/(28−21) = 72/7 = 10.3:1", "realm": "summit", "stage": 6, "q": 111}, {"name": "Total flow", "eq": "oxygen flow × total mixture parts", "realm": "summit", "stage": 6, "q": 112}, {"name": "Board math (O₂ input 6 L/min)", "eq": "6 × (10.3 + 1) = 6 × 11.3 = 67.8 L/min", "realm": "summit", "stage": 6, "q": 113}, {"name": "Alveolar gas equation", "eq": "PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R", "realm": "summit", "stage": 7, "q": 114}, {"name": "Sea level (PB 760, PH₂O 47, R 0.8)", "eq": "PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂", "realm": "summit", "stage": 7, "q": 115}, {"name": "Room-air anchor", "eq": "0.21 × 713 − 1.25 × 40 ≈ 100 mmHg", "realm": "summit", "stage": 7, "q": 116}, {"name": "FiO₂ 0.40 anchor", "eq": "0.40 × 713 − 50 ≈ 235 mmHg", "realm": "summit", "stage": 7, "q": 117}, {"name": "A-a gradient", "eq": "PAO₂ − PaO₂", "realm": "summit", "stage": 7, "q": 118}, {"name": "Expected A-a gradient", "eq": "≈ (age / 4) + 4", "realm": "summit", "stage": 7, "q": 119}, {"name": "Age-40 reading", "eq": "expected ≈14; 20 widened; 235 − 90 = 145 mmHg", "realm": "summit", "stage": 7, "q": 120}, {"name": "Liquid O₂ gas amount", "eq": "[liquid weight (lb) × 860] ÷ 2.5 lb/L", "realm": "gasworks", "stage": 6, "q": 121}, {"name": "Liquid O₂ shortcut", "eq": "gas liters = liquid lb × 344 (860 ÷ 2.5 = 344)", "realm": "gasworks", "stage": 6, "q": 122}, {"name": "Liquid anchor", "eq": "10 lb → 3,440 L gas", "realm": "gasworks", "stage": 6, "q": 123}, {"name": "Liquid anchor", "eq": "4 lb → 1,376 L gas", "realm": "gasworks", "stage": 6, "q": 124}, {"name": "Liquid duration", "eq": "minutes = gas liters ÷ flow (4 lb at 3 L/min ≈ 459 min)", "realm": "gasworks", "stage": 6, "q": 125}];
+
+var SAVE_KEY="breath-atlas-save-v1", saveOK=false;
+function saveProgress(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      playerName:state.playerName, sound:state.sound, xp:state.xp,
+      streak:state.streak, bestStreak:state.bestStreak,
+      firstCorrect:state.firstCorrect, firstTotal:state.firstTotal,
+      done:state.done, badges:state.badges, tools:state.tools, toolXp:state.toolXp,
+      misses:state.misses, seen:state.seen,
+      exam:state.exam?{queue:state.exam.queue,answers:state.exam.answers,flags:state.exam.flags,
+        idx:state.exam.idx,elapsed:examElapsed()}:null,
+      examBest:state.examBest, examAttempts:state.examAttempts, examLast:state.examLast
+    }));
+    saveOK=true;
+  }catch(e){ saveOK=false; }
+}
+function loadProgress(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY); if(!raw) return;
+    var d=JSON.parse(raw); if(!d || typeof d!=="object") return;
+    if(typeof d.playerName==="string" && d.playerName) state.playerName=d.playerName.slice(0,24);
+    if(typeof d.sound==="boolean") state.sound=d.sound;
+    ["xp","streak","bestStreak","firstCorrect","firstTotal"].forEach(function(k){
+      if(typeof d[k]==="number" && isFinite(d[k]) && d[k]>=0) state[k]=d[k];
+    });
+    ["done","badges","tools","toolXp","misses","seen"].forEach(function(k){
+      if(d[k] && typeof d[k]==="object" && !Array.isArray(d[k])) state[k]=d[k];
+    });
+    if(typeof d.examBest==="number" && isFinite(d.examBest)) state.examBest=d.examBest;
+    if(typeof d.examAttempts==="number" && isFinite(d.examAttempts)) state.examAttempts=d.examAttempts;
+    if(d.examLast && typeof d.examLast==="object") state.examLast=d.examLast;
+    if(d.exam && Array.isArray(d.exam.queue) && d.exam.queue.length===100 &&
+       Array.isArray(d.exam.answers) && d.exam.answers.length===100 &&
+       d.exam.queue.every(function(it){return it && QMAP[it.n] && Array.isArray(it.opts) && it.opts.length===4;})){
+      state.exam={queue:d.exam.queue,answers:d.exam.answers,
+        flags:(d.exam.flags&&typeof d.exam.flags==="object")?d.exam.flags:{},
+        idx:Math.max(0,Math.min(99,Number(d.exam.idx)||0)),
+        elapsedBase:(typeof d.exam.elapsed==="number"&&isFinite(d.exam.elapsed))?d.exam.elapsed:0,
+        startedAt:Date.now()};
+    }
+    saveOK=true;
+  }catch(e){ saveOK=false; }
+}
+loadProgress();
+var app = document.getElementById("app");
+var topbar = document.getElementById("topbar");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function realm(id){return REALMS.filter(function(r){return r.id===id;})[0];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function missList(){return Object.keys(state.misses).map(Number).sort(function(a,b){return a-b;});}
+function level(){return 1+Math.floor(state.xp/150);}
+var AC=null;
+function tone(f,d,type){
+  if(!state.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||"sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(.12,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+(d||.15));
+  }catch(e){}
+}
+function confetti(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors=["#b8f135","#ffb703","#8fe3ff","#ff6b5e","#7ed321"], html='<div class="confetti" aria-hidden="true">';
+  for(var i=0;i<120;i++){html+='<i style="left:'+(Math.random()*100)+'%;background:'+colors[i%5]+';animation-delay:'+(Math.random()*.9)+'s;border-radius:'+(i%3?'2px':'50%')+';transform:rotate('+(Math.random()*180)+'deg)"></i>';}
+  document.getElementById("fx").innerHTML=html+"</div>";
+  setTimeout(function(){document.getElementById("fx").innerHTML="";},3400);
+}
+/* ================= creature-collecting RPG shell =================
+   Title -> choose level -> chapter trainer -> route map -> story
+   dialogue -> recall check -> battle arena (FIGHT / TOOL BAG /
+   SWITCH / RETREAT) -> catch + field notes. Painted trainers and
+   tool creatures battle painted condition monsters. */
+var TOOL_MOVES={
+  compass:"Deposition Strike", vhc:"Valved-Chamber Volley", neb:"Aerosol Mist Barrage",
+  cylinder:"Reserve-Pressure Slam", connections:"Gas-Specific Lock-On", flow:"True-Flow Reading",
+  lowflow:"Titrate-to-Target", entrainment:"Fixed-FiO₂ Entrainment", hfnc:"High-Flow Washout"
+};
+var BAG_ITEMS={
+  mistral:[
+    {id:"peakflow",name:"Peak Flow Check",desc:"Objective number before you judge response · +12 stamina"},
+    {id:"technique",name:"Technique Coaching",desc:"Watch the patient use the device · +12 stamina"},
+    {id:"rinse",name:"Rinse & Spit",desc:"After every inhaled steroid dose · +12 stamina"}],
+  gasworks:[
+    {id:"label",name:"Label Check",desc:"Identify by label, never color · +12 stamina"},
+    {id:"washer",name:"Washer Check",desc:"Close the valve first, then inspect the seal · +12 stamina"},
+    {id:"reserve",name:"Reserve Math",desc:"Subtract the reserve before you roll · +12 stamina"}],
+  summit:[
+    {id:"pulseox",name:"Pulse Ox Check",desc:"Probe, perfusion, then believe the number · +12 stamina"},
+    {id:"target",name:"Titrate to Target",desc:"92–96% most adults · 88–92% hypercapnia risk · +12 stamina"},
+    {id:"escalate",name:"Escalate Early",desc:"Trend beats a single reading · +12 stamina"}]
+};
+function toolXpVal(id){return (state.toolXp&&state.toolXp[id])||0;}
+function toolLevel(id){return 5+Math.floor(toolXpVal(id)/60);}
+function stageTools(s){return [...new Set(s.qs.map(toolFor))];}
+function nextStageIdx(r){
+  for(var i=0;i<r.stages.length;i++) if(!state.done[r.id+":"+i]) return i;
+  return -1;
+}
+function partyCards(){
+  return Object.keys(TOOLS).map(function(id,pi){
+    var t=TOOLS[id], owned=state.tools[id];
+    return '<div class="pcard'+(owned?"":" uncaught")+'"><img src="'+t.img+'" alt="'+esc(t.alt)+'" decoding="async" style="animation-delay:'+(pi*0.22)+'s">'+
+      '<div><b>'+esc(t.name)+' <span class="lvtag">Lv'+toolLevel(id)+'</span></b>'+
+      '<span class="sub">'+esc(t.sub)+'<br>'+(owned?"Caught ✓ in your party":"Not caught yet — loaner issued for its case")+
+      ' · XP '+(toolXpVal(id)%60)+'/60</span>'+
+      '<div class="xpbar"><i style="width:'+Math.round((toolXpVal(id)%60)/60*100)+'%"></i></div></div></div>';
+  }).join("");
+}
+var musicTimer=null,musicStep=0,musicMode="calm";
+var MUSIC={
+  calm:[262,330,392,330,294,370,440,370,262,330,392,494,440,392,330,294],
+  battle:[330,330,392,330,440,392,330,294,330,330,494,440,392,370,330,294]
+};
+function musicNote(f,type,vol,dur){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(vol||.028,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(dur||.24));
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||.25));
+  }catch(e){}
+}
+function fanfare(){
+  [523,659,784,1046,784,1046].forEach(function(f,i){
+    setTimeout(function(){musicNote(f,"square",.05,.32);musicNote(f/2,"triangle",.04,.32);},i*140);
+  });
+}
+function startMusic(){
+  if(!state.sound||musicTimer||!AC)return;
+  musicTimer=setInterval(function(){
+    if(!state.sound){stopMusic();return;}
+    var seq=MUSIC[musicMode]||MUSIC.calm;
+    musicNote(seq[musicStep%seq.length]);
+    if(musicStep%4===0)musicNote(seq[musicStep%seq.length]/2,"sine",.045,.5);
+    if(musicMode==="battle"&&musicStep%8===4)musicNote(196,"square",.02,.12);
+    musicStep++;
+  },musicMode==="battle"?215:340);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function setMusicMode(mode){
+  if(musicMode!==mode){musicMode=mode;musicStep=0;stopMusic();startMusic();}
+}
+function renderTop(){
+  saveProgress();
+  var dots=REALMS.map(function(r){
+    return r.stages.map(function(st,i){
+      var done=state.done[r.id+":"+i];
+      return '<span class="bdot'+(done?" on":"")+'" title="'+esc(r.ch+" · "+st.title+(done?" — cleared":""))+'">'+(done?"★":"")+'</span>';
+    }).join("");
+  }).join("");
+  topbar.innerHTML=
+    '<button class="chipbtn" data-act="dex">📖 ToolDex '+Object.keys(state.tools).length+'/9</button>'+
+    '<button class="chipbtn" data-act="formulas">Σ Formula Rounds</button>'+
+    '<button class="chipbtn" data-act="exam-intro">🎓 Exam 100'+(state.examBest!==null?" · best "+state.examBest+"%":"")+'</button>'+
+    '<button class="chipbtn" data-act="sound" aria-label="Toggle sound">'+(state.sound?"🔊 Sound + music on":"🔇 Sound off")+'</button>'+
+    '<span class="chipbtn">Lv '+level()+' · '+state.xp+' XP · Streak '+state.streak+'</span>'+
+    '<div class="badge-count" aria-label="Encounters cleared">'+dots+'</div>';
+  var fab=document.getElementById("btn-home");
+  if(fab)fab.hidden=state.screen==="home";
+}
+function realmProgress(r){
+  var d=r.stages.filter(function(s,i){return state.done[r.id+":"+i];}).length;
+  return {done:d,total:r.stages.length,pct:Math.round(d/r.stages.length*100)};
+}
+function render(){
+  setMusicMode(state.screen==="battle"||state.screen==="exam"?"battle":"calm");
+  renderTop();
+  if(state.screen==="home")renderHome();
+  else if(state.screen==="realm")renderRealm();
+  else if(state.screen==="stage")renderStage();
+  else if(state.screen==="battle")renderBattle();
+  else if(state.screen==="result")renderResult();
+  else if(state.screen==="formulas")renderFormulas();
+  else if(state.screen==="dex")renderDex();
+  else if(state.screen==="examIntro")renderExamIntro();
+  else if(state.screen==="exam")renderExam();
+  else if(state.screen==="examResult")renderExamResult();
+  window.scrollTo(0,0);
+}
+function levelCard(r,idx){
+  var p=realmProgress(r),sel=state.pick===r.id;
+  var tools=Object.keys(TOOLS).filter(function(id){return TOOLS[id].realm===r.id;})
+    .map(function(id){return TOOLS[id].name.split(" — ")[0];}).join(", ");
+  return '<button class="level-card'+(sel?" selected":"")+'" data-act="pick" data-id="'+r.id+'" aria-pressed="'+sel+'">'+
+    '<div class="lv-kicker">Level '+(idx+1)+' · '+esc(r.ch)+'</div><h3>'+esc(r.title)+'</h3>'+
+    '<p>'+esc(r.topic)+'. Collect '+esc(tools)+' and send them against the condition monsters on this route.</p>'+
+    '<div class="lv-meta">'+r.stages.length+' encounters · '+r.stages.reduce(function(a,s){return a+s.qs.length;},0)+' questions · '+esc(r.gauge)+' · '+p.done+'/'+p.total+' cleared'+(state.badges[r.id]?" · badge earned":"")+'</div>'+
+    '<div class="lv-trainer"><img src="'+r.img+'" alt=""><div><b>Trainer: '+esc(r.guide)+'</b><span>'+esc(r.role)+'</span></div></div></button>';
+}
+function trainerCard(){
+  if(state.pick==="final"){
+    return '<div class="trainer-card final-card"><div class="who"><img src="assets/char-charge.webp" alt="'+esc(FINAL_OPPONENT[2])+'"><b>Night-Shift Final</b></div>'+
+      '<div class="trainer-copy"><h3>The charge RT collects every chapter. Conditions are the monsters.</h3>'+
+      '<p>Twenty cases drawn across Chapters 40–42 and the formula trials — your miss bank first. The chapter changes every case, so switch creatures to match: a wrong-chapter creature is resisted and solves nothing.</p>'+
+      '<div class="rule"><span>Collect: all nine tool creatures, one per topic</span><span>Battle: switch as the chapter changes</span><span>Skill: earn the Night-Shift Crown at 70%</span></div></div>'+
+      '<div class="who partner"><img src="'+TOOLS.hfnc.img+'" alt="'+esc(TOOLS.hfnc.alt)+'"><b>Partner: '+esc(TOOLS.hfnc.name)+'</b></div></div>';
+  }
+  if(state.pick==="exam"){
+    return '<div class="trainer-card exam-card"><div class="who"><img src="'+EXAM_GUARDIAN.img+'" alt="'+esc(EXAM_GUARDIAN.alt)+'"><b>The Exam Guardian</b></div>'+
+      '<div class="trainer-copy"><h3>After the levels: the 100-question League Exam.</h3>'+
+      '<p>One hundred questions across Chapters 40, 41 and 42 — formulas included, answer choices shuffled, no feedback until you submit. Flag questions, jump around with the navigator, and your progress saves on this device if you need a break.</p>'+
+      '<div class="rule"><span>Blueprint: Ch. 40 ×34 · Ch. 41 ×33 · Ch. 42 ×33</span><span>Pass: 70% earns the League Exam Badge</span><span>Review: every miss explained, straight into your miss bank</span></div></div>'+
+      '<div class="who partner"><img src="assets/char-charge.webp" alt="'+esc(FINAL_OPPONENT[2])+'"><b>Proctor: Night-shift charge RT</b></div></div>';
+  }
+  var r=realm(state.pick)||REALMS[0];
+  var partner=Object.keys(TOOLS).filter(function(id){return TOOLS[id].realm===r.id;})[0];
+  var first=r.guide.split(" ")[0];
+  return '<div class="trainer-card"><div class="who"><img src="'+r.img+'" alt="'+esc(r.alt)+'"><b>'+esc(r.guide)+'</b></div>'+
+    '<div class="trainer-copy"><h3>'+esc(first)+' collects tool creatures.<br>Conditions are the monsters.</h3>'+
+    '<p>'+esc(r.intro)+'</p>'+
+    '<div class="rule"><span>Collect: this chapter’s creatures join your party when you clear their case</span>'+
+    '<span>Battle: send the right creature in — wrong chapter or topic is resisted</span>'+
+    '<span>Skill: '+esc(r.gauge)+' rises as severity falls</span></div></div>'+
+    '<div class="who partner"><img src="'+TOOLS[partner].img+'" alt="'+esc(TOOLS[partner].alt)+'"><b>Partner: '+esc(TOOLS[partner].name)+'</b></div></div>';
+}
+function renderHome(){
+  var started=state.xp>0||Object.keys(state.done).length>0;
+  if(!state.pick)state.pick="mistral";
+  var acc=state.firstTotal?Math.round(state.firstCorrect/state.firstTotal*100)+"%":"—";
+  var shiftBoard=SCENES.map(function(sc){
+    return '<figure class="scene-card"><img src="'+sc.img+'" alt="'+esc(sc.alt)+'" decoding="async">'+
+      '<figcaption><strong>'+esc(sc.title)+'</strong><span>'+esc(sc.sub)+'</span></figcaption></figure>';
+  }).join("");
+  var pickRealm=(state.pick==="final"||state.pick==="exam")?null:realm(state.pick);
+  var paradeSet=Object.keys(TOOLS).map(function(id,i){
+    return '<img src="'+TOOLS[id].img+'" alt="" style="animation-delay:'+(i*0.25)+'s">';
+  }).join("");
+  var examAnswered=state.exam?state.exam.answers.filter(function(a){return a!==null;}).length:0;
+  app.innerHTML=
+    '<section class="hero-media">'+loopMedia("assets/loop-hero.mp4","assets/hero.jpg","Painted moonlit night-shift league arena with an oxygen-tank tower","")+
+    '<div class="hero-title"><p class="kicker">RCARE-33 · Egan Chapters 40–42 · Active Final Study Guide</p>'+
+    '<h1>RESP RESCUE LEAGUE</h1>'+
+    '<p>Each chapter has its own trainer. Collect the tool creatures. Send them against the condition monsters — then sit the 100-question League Exam.</p></div>'+
+    '<div class="parade" aria-hidden="true"><div class="parade-track">'+paradeSet+paradeSet+'</div></div></section>'+
+    '<section class="card premise"><div class="pad">'+
+    '<p class="lede">Egan Chapters 40, 41 and 42, as a creature-collecting game. You play the trainer — and the trainer changes with each chapter: <strong>Maya Torres, RRT</strong> on the Chapter 40 clinic &amp; home-care route, <strong>Marcus Bell, RRT</strong> in the Chapter 41 gas-room cavern, and <strong>Sana Patel, RRT</strong> on the Chapter 42 ward &amp; ICU terrace. The companions you catch are the <strong>tools and medications</strong> — Particle Pro, Puff, Misty, Tank, Link, Flo, Cannula Crew, Venturi Vic, and High-Flow Hana. The monsters you battle are the <strong>conditions</strong>: poor lung deposition, upper-airway impaction, a mystery cylinder, a central-supply alarm, variable FiO₂, rising work of breathing. All 100 study-guide questions are on the route, plus 25 formula trials. Then the Final Level: the Night-Shift Final against the charge RT.</p>'+
+    '<div class="learn-steps">'+
+    '<div class="lstep"><b>1 · Learn</b>The story lesson with your trainer before each battle.</div>'+
+    '<div class="lstep"><b>2 · Say it</b>Choices covered: say the answer and why out loud, then check.</div>'+
+    '<div class="lstep"><b>3 · Battle</b>Send the right creature against the condition monster — FIGHT, TOOL BAG, SWITCH, RETREAT.</div>'+
+    '<div class="lstep"><b>4 · Cold check</b>Eight shuffled questions, no lesson first. Clear it for the chapter badge.</div>'+
+    '<div class="lstep"><b>5 · Miss bank</b>Anything you miss returns as a rematch until you recall it cold.</div>'+
+    '<div class="lstep"><b>6 · League Exam</b>After the levels: 100 questions, exam rules, full review at the end.</div></div>'+
+    '<div class="name-row"><label for="pname"><strong>Your trainer name</strong></label>'+
+    '<input type="text" id="pname" maxlength="24" value="'+esc(state.playerName)+'">'+
+    '<button class="btn" data-act="name">Use this name</button>'+
+    (started?'<span class="chip">Continue as '+esc(state.playerName)+' — progress saved on this device</span>':"")+'</div>'+
+    '<div class="stats"><span class="chip">Level '+level()+'</span><span class="chip">'+state.xp+' XP</span>'+
+    '<span class="chip">First-attempt accuracy '+acc+'</span><span class="chip">Best streak '+state.bestStreak+'</span>'+
+    '<span class="chip">Creatures caught '+Object.keys(state.tools).length+'/9</span>'+
+    '<span class="chip">Badges '+Object.keys(state.badges).length+'/5</span>'+
+    '<span class="chip">Miss bank '+missList().length+'</span>'+
+    (state.examBest!==null?'<span class="chip">League Exam best '+state.examBest+'%</span>':"")+'</div>'+
+    '</div></section>'+
+    '<h2 class="sec-title">Choose your level</h2>'+
+    '<div class="level-picker" role="group" aria-label="Choose your level">'+
+    REALMS.map(levelCard).join("")+
+    '<button class="level-card final-card'+(state.pick==="final"?" selected":"")+'" data-act="pick" data-id="final" aria-pressed="'+(state.pick==="final")+'">'+
+    '<div class="lv-kicker">Final Level · Chapters 40–42</div><h3>The Night-Shift Final</h3>'+
+    '<p>Twenty mixed cases against the night-shift charge RT. Switch creatures as the chapter changes.</p>'+
+    '<div class="lv-meta">20 questions · miss bank first · Night-Shift Crown'+(state.badges.final?" · crown earned":"")+'</div>'+
+    '<div class="lv-trainer"><img src="assets/char-charge.webp" alt=""><div><b>Boss: Night-shift charge RT</b><span>Every chapter, one shift</span></div></div></button>'+
+    '<button class="level-card exam-card'+(state.pick==="exam"?" selected":"")+'" data-act="pick" data-id="exam" aria-pressed="'+(state.pick==="exam")+'">'+
+    '<div class="lv-kicker">League Exam · After the Levels</div><h3>The 100-Question Exam</h3>'+
+    '<p>The full exam form: 100 questions across Chapters 40–42 with formulas, shuffled choices, flag-and-review navigation, and no answers revealed until you submit.</p>'+
+    '<div class="lv-meta">100 questions · Ch. 40 ×34 · Ch. 41 ×33 · Ch. 42 ×33 · pass at 70%'+
+    (state.badges.exam?" · badge earned":"")+(state.examBest!==null?" · best "+state.examBest+"%":"")+
+    (state.exam?" · in progress: "+examAnswered+"/100 answered":"")+'</div>'+
+    '<div class="lv-trainer"><img src="'+EXAM_GUARDIAN.img+'" alt=""><div><b>Guardian: The Exam Guardian</b><span>Proctored by the night-shift charge RT</span></div></div></button>'+
+    '</div>'+
+    '<h2 class="sec-title">Meet your chapter trainer</h2>'+trainerCard()+
+    '<button class="start-adventure" data-act="start">▶ '+(state.pick==="exam"?(state.exam?"RESUME THE 100-QUESTION EXAM":"ENTER THE 100-QUESTION LEAGUE EXAM"):((started?"CONTINUE":"START")+' AS '+(pickRealm?esc(pickRealm.guide.split(" ")[0].toUpperCase()):"THE NIGHT SHIFT")))+
+    '<small>'+(state.pick==="exam"?"Exam rules: flag, navigate, submit when ready — progress saves on this device.":(started?"Progress kept — badges, party, and miss bank stay. Pick any level above.":(pickRealm?"Work "+esc(pickRealm.title)+" — every encounter is open from the start.":"Twenty cases, miss bank first. Switch creatures every chapter.")))+'</small></button>'+
+    '<p class="muted small" style="text-align:center;margin-top:10px">Switching levels switches trainer too — Maya for Chapter 40, Marcus for Chapter 41, Sana for Chapter 42. Each level keeps its own progress, and your caught creatures stay with you.</p>'+
+    '<section class="wide-media">'+loopMedia("assets/loop-map.mp4","assets/world-map.webp","Painted world map: clinic garden, gas cavern, ward terrace, night arena and exam hall joined by a golden path","")+
+    '<div class="cap">The league route<span>Clinic garden → gas-room cavern → ward terrace → night-shift arena → the exam hall. Finish the levels, then sit the 100-question exam.</span></div></section>'+
+    '<section class="shift-board"><p class="kicker">One league · every arena</p><h2 class="sec-title" style="text-align:left;margin-top:0">Where the battles happen</h2>'+
+    '<div class="shift-grid">'+shiftBoard+'</div></section>'+
+    '<section class="card" style="margin-top:18px"><div class="pad">'+
+    '<p class="kicker" style="color:#0d5c4d">Formula Rounds · every board formula</p><h2>The Formula Trials</h2>'+
+    '<p class="lede">PEFR %, cylinder duration and factors, heliox, ROX, air:O₂ and total flow, the alveolar gas equation, A-a gradient, and liquid oxygen — each taught and worked inside the chapter where you would use it.</p>'+
+    '<div class="actions"><button class="btn amber" data-act="formulas">Open Formula Rounds ('+formulaMastered()+'/'+FORMULAS.length+' mastered)</button>'+
+    '<button class="btn" data-act="retry" '+(missList().length?"":"disabled")+'>Retry miss bank ('+missList().length+')</button></div>'+
+    '</div></section>'+
+    '<aside class="note"><strong>Deck values win.</strong> Where the printed guide and your class slides differ, this game follows the slides: nasal cannula ¼–8 L/min, FiO₂ 0.24–0.40, humidify above 4 L/min (4 L/min = 37%); partial rebreather minimum 10 L/min, FiO₂ 0.40–0.70; Venturi entrainment by shear forces at the jet boundary; ROX failure cutoffs below 2.85 (2 h), 3.47 (6 h), 3.85 (12 h).</aside>'+
+    '<div class="actions"><button class="btn ghost" data-act="reset">'+(state.resetArmed?"Tap again to start over from scratch":"Start over from scratch")+'</button></div>'+
+    '<p class="muted small">Progress saves automatically on this device (this browser) — XP, badges, caught creatures, cleared encounters, and your miss bank are here when you come back. “Start over from scratch” erases the save.</p>';
+}
+function renderRealm(){
+  var r=realm(state.realmId),p=realmProgress(r),next=nextStageIdx(r);
+  var switcher=REALMS.map(function(rr,idx){
+    var pp=realmProgress(rr);
+    return '<button data-act="realm" data-id="'+rr.id+'" class="'+(rr.id===r.id?"selected":"")+'" aria-pressed="'+(rr.id===r.id)+'">Level '+(idx+1)+' — '+esc(rr.ch)+
+      '<span>'+esc(rr.title)+' · Trainer '+esc(rr.guide.split(" ")[0])+' · '+pp.done+'/'+pp.total+' cleared</span></button>';
+  }).join("")+
+    '<button class="final-switch" data-act="final">Final Level — Night-Shift Final<span>Chapters 40–42 · charge RT · 20 cases</span></button>'+
+    '<button class="exam-switch" data-act="exam-intro">League Exam — 100 Questions<span>After the levels · Chapters 40–42 · pass at 70%'+(state.examBest!==null?" · best "+state.examBest+"%":"")+'</span></button>';
+  var banner;
+  if(next===-1){
+    banner='<div class="story-banner"><strong>'+esc(r.title)+' complete — '+esc(r.badge)+' route cleared.</strong> Switch levels above whenever you are ready, run the cold check for the badge, or replay any encounter below. Your caught creatures stay with you.</div>';
+  }else{
+    var ns=r.stages[next];
+    banner='<div class="story-banner"><strong>Next on the route: '+esc(ns.title)+'</strong><br>A condition monster ahead — <strong>'+esc(ns.boss)+'</strong>. The story, and its lesson, plays before the battle. Catch: '+esc(stageTools(ns).map(function(id){return TOOLS[id].name;}).join(" · "))+'.</div>';
+  }
+  var nodes=r.stages.map(function(s,i){
+    var done=state.done[r.id+":"+i],opp=opponentForStage(r,i);
+    var tools=stageTools(s).map(function(id){return TOOLS[id].name;}).join(" · ");
+    return '<button class="node '+(done?"done":i===next?"next":"")+'" data-act="stage" data-id="'+i+'">'+
+      '<span class="nicon"><img src="'+opp.img+'" alt="'+esc(opp.alt)+'" decoding="async"></span>'+
+      '<span><h3>'+(i+1)+'. '+esc(s.title)+'</h3><p>'+esc(s.case)+'</p>'+
+      '<p>Monster: '+esc(s.boss)+' · '+s.qs.length+' questions · Catch: '+esc(tools)+'</p></span>'+
+      '<span class="state">'+(done?"★ CLEARED":i===next?"▶ NEXT":"REPLAY")+'</span></button>';
+  }).join("");
+  app.innerHTML='<div class="frame">'+
+    '<div class="map-banner">'+loopMedia(r.loop,r.scene,r.sceneAlt,"")+
+    '<div class="cap">'+esc(r.ch.toUpperCase())+' · '+esc(r.title.toUpperCase())+' · '+p.done+' / '+p.total+' CLEARED'+(state.badges[r.id]?" · BADGE EARNED":"")+'</div></div>'+
+    '<div class="level-switch" role="group" aria-label="Switch level">'+switcher+'</div>'+
+    banner+
+    '<div class="trainer-strip"><img src="'+r.img+'" alt="'+esc(r.alt)+'">'+
+    '<div><b>You are '+esc(r.guide)+', '+esc(r.role)+'</b><span>'+esc(r.intro)+'</span></div></div>'+
+    '<h2 class="sec-title" style="text-align:left">Your collected creatures — healed at the clinic</h2>'+
+    '<div class="partyrow">'+partyCards()+'</div>'+
+    '<p class="muted small">Creatures from other chapters are resisted here — each chapter’s monsters are beaten with its own tool creatures. A creature you have not caught yet is issued as a loaner for its case; clearing the case catches it.</p>'+
+    '<h2 class="sec-title" style="text-align:left">The route</h2>'+
+    '<div class="route"><div class="route-head">'+esc(r.ch.toUpperCase())+' — '+esc(r.title.toUpperCase())+' · TRAINER '+esc(r.guide.split(" ")[0].toUpperCase())+'</div>'+nodes+
+    '<button class="node" data-act="cold"><span class="nicon"><img src="'+r.scene+'" alt="" decoding="async" style="object-fit:cover"></span>'+
+    '<span><h3>Cold check — '+esc(r.badge)+'</h3><p>Eight shuffled '+esc(r.ch)+' questions with no lesson first. '+(state.badges[r.id]?"Badge earned — run it again anytime.":"Clear it at 70% to earn the badge.")+'</p></span>'+
+    '<span class="state">'+(state.badges[r.id]?"★ BADGE":"▶ BOSS")+'</span></button>'+
+    '<button class="node" data-act="exam-intro"><span class="nicon"><img src="'+EXAM_GUARDIAN.img+'" alt="'+esc(EXAM_GUARDIAN.alt)+'" decoding="async"></span>'+
+    '<span><h3>League Exam — 100 questions</h3><p>After the levels: the full exam across Chapters 40–42, formulas included. Flag, navigate, submit, then review every miss.</p></span>'+
+    '<span class="state">'+(state.badges.exam?"★ PASSED":"▶ EXAM")+'</span></button></div></div>';
+}
+function storyBeats(r,s){
+  var opp=opponentForStage(r,state.stageIdx);
+  var catchNames=stageTools(s).map(function(id){return TOOLS[id].name;}).join(" and ");
+  var beats=[{who:"narrator",name:"You, "+r.guide,concept:false,
+    text:"<strong>"+esc(s.case)+"</strong><br><br>A condition monster ahead: <strong>"+esc(s.boss)+"</strong> ("+esc(opp.label)+"). Clear it to catch <strong>"+esc(catchNames)+"</strong> for your party."}];
+  s.learn.forEach(function(x,i){
+    beats.push({who:"trainer",name:r.guide+(i===0?" — field lesson":""),concept:i===0,text:esc(x)});
+  });
+  beats.push({who:"concept",name:"Recall check ahead",concept:true,
+    text:"Before the battle, say it cold: <strong>"+esc(s.say)+"</strong>"});
+  return beats;
+}
+function renderStage(){
+  var r=realm(state.realmId),s=r.stages[state.stageIdx];
+  var opp=opponentForStage(r,state.stageIdx);
+  if(state.phase==="say"){
+    app.innerHTML='<div class="frame"><div class="story-head"><div><div class="chap">Recall check · before the battle</div>'+
+      '<h2>Say it before you see it</h2></div><div class="story-dots"><span>'+esc(s.title)+'</span></div></div>'+
+      '<img class="recall-banner" src="'+r.scene+'" alt="'+esc(r.sceneAlt)+'">'+
+      '<article class="recall-card"><p class="meta">'+esc(r.ch)+' · '+esc(s.boss)+'</p>'+
+      '<h3>'+esc(s.say)+'</h3>'+
+      '<p class="muted">Cover the check. Say your answer out loud — and say <strong>why</strong> it is right. Pulling it from memory is what makes it stick; recognising it in a list does not.</p>'+
+      '<label class="muted small" for="saybox">Type it or say it out loud, then reveal and check yourself honestly.</label>'+
+      '<textarea id="saybox" placeholder="Your recall…"></textarea>'+
+      (state.sayRevealed
+        ? '<div class="feedback good"><strong>Check yourself:</strong> '+esc(s.sayAnswer)+'</div>'
+        : '<div class="actions"><button class="btn" data-act="reveal">I said it out loud — reveal the check</button></div>')+
+      '</article>'+
+      '<div class="menu"><button class="mbtn primary" data-act="to-battle">⚔ Begin the battle<small>'+esc(s.boss)+' · catch '+esc(stageTools(s).map(function(id){return TOOLS[id].name;}).join(" · "))+'</small></button>'+
+      '<button class="mbtn" data-act="to-learn">← Back to the story<small>Replay the lesson beats</small></button></div></div>';
+    return;
+  }
+  var beats=storyBeats(r,s);
+  var page=Math.min(state.storyPage||0,beats.length-1);
+  var beat=beats[page],last=page===beats.length-1;
+  var dots=beats.map(function(_,k){return '<i class="'+(k<=page?"on":"")+'"></i>';}).join("");
+  var caseTools=stageTools(s).map(function(id){var t=TOOLS[id];
+    return '<figure><img src="'+t.img+'" alt="'+esc(t.alt)+'" decoding="async"><figcaption><strong>'+esc(t.name)+'</strong>'+esc(t.sub)+'</figcaption></figure>';
+  }).join("");
+  app.innerHTML='<div class="frame"><div class="story-head"><div><div class="chap">'+esc(r.ch)+' · Encounter '+(state.stageIdx+1)+' of '+r.stages.length+'</div>'+
+    '<h2>'+esc(s.title)+'</h2></div><div class="story-dots">'+dots+'<span>'+(page+1)+' / '+beats.length+'</span></div></div>'+
+    '<div class="screen">'+loopMedia(r.loop,r.scene,r.sceneAlt,"screen-video")+
+    '<div class="ahead-label">Condition monster ahead: '+esc(s.boss)+'</div>'+
+    '<div class="platform plat-enemy"></div><div class="platform plat-player"></div>'+
+    '<div class="sprite enemy enterE"><img src="'+opp.img+'" alt="'+esc(opp.alt)+'"></div>'+
+    '<div class="sprite trainer bob"><img src="'+r.img+'" alt="'+esc(r.alt)+'"></div>'+
+    '</div>'+
+    '<div class="dialogue'+(beat.concept?" concept":"")+'"><span class="speaker">'+esc(beat.name)+'</span><br>'+beat.text+'</div>'+
+    (page===0?'<div class="case-tools" aria-label="Creatures to catch in this encounter">'+caseTools+'</div>':"")+
+    '<div class="menu">'+
+    (last
+      ? '<button class="mbtn primary" data-act="to-say">Recall check<small>Cover, say it + why out loud, then check — before the battle</small></button>'+
+        '<button class="mbtn" data-act="realm" data-id="'+r.id+'">← Back to the route</button>'
+      : '<button class="mbtn primary" data-act="story-next">Next ▶</button>'+
+        '<button class="mbtn" data-act="to-say">Skip story ▶<small>Jump to the recall check + battle</small></button>')+
+    '</div></div>';
+}
+function startBattle(mode,queue,meta){
+  state.battle={mode:mode,queue:queue,idx:0,correct:0,answered:false,feedback:null,fx:"",
+    bossMax:queue.length*20,bossHp:queue.length*20,playerHp:100,revived:false,
+    tool:toolFor(queue[0]),meta:meta,menu:"main",showVs:true,bagUsed:{},anim:"",floatTxt:"",text:""};
+  state.screen="battle";
+  var m=battleMeta(),t=TOOLS[state.battle.tool];
+  state.battle.text="A wild condition monster appeared: <strong>"+esc(m.boss)+"</strong>! "+esc(m.case||"")+
+    "<br><br><strong>You send out "+esc(t.name)+"!</strong>"+
+    (state.tools[state.battle.tool]?"":" It is issued as a loaner for this case — clear the encounter to catch it for good.");
+  render();
+}
+function battleMeta(){
+  var b=state.battle;
+  if(b.mode==="stage"){var r=realm(b.meta.realmId),s=r.stages[b.meta.stageIdx];
+    return {title:s.title,boss:s.boss,mark:s.mark,img:r.img,alt:r.alt,guide:r.guide,realm:r,case:s.case,
+      scene:r.scene,loop:r.loop,lv:8+b.meta.stageIdx*2,opponent:opponentForStage(r,b.meta.stageIdx)};}
+  if(b.mode==="final")return {title:"Night-Shift Final",boss:"The Night-Shift Charge RT",mark:"⚿",img:"assets/char-sana.webp",
+    alt:"Sana Patel, RRT, painted goth trainer with violet-accented jacket",guide:"Sana Patel, RRT",realm:null,
+    case:"Twenty cases across clinic, home, ED, ward, ICU, and transport. Switch creatures as the chapter changes.",
+    scene:"assets/arena-night.jpg",loop:"assets/loop-night.mp4",lv:26,opponent:opponentObj(FINAL_OPPONENT)};
+  var found=stageForQuestion(b.queue[b.idx]);
+  if(found){
+    var cold=b.mode==="cold";
+    return {title:(cold?found.realm.title+" cold check":"Miss-bank rematch"),
+      boss:found.stage.boss,mark:found.stage.mark,img:found.realm.img,alt:found.realm.alt,
+      guide:cold?found.realm.guide:"Your miss bank",realm:found.realm,
+      case:(cold?"No lesson first. ":"The case you missed is back on your assignment. ")+found.stage.case,
+      scene:found.realm.scene,loop:found.realm.loop,lv:12+found.idx*2,
+      opponent:opponentForStage(found.realm,found.idx)};
+  }
+  return {title:"Miss-bank rematch",boss:"Cases That Got Away",mark:"↺",img:"assets/char-maya.webp",
+    alt:"Maya Torres, RRT, painted goth trainer with teal-accented jacket",guide:"Your miss bank",realm:null,
+    case:"The monsters you missed are back. Beat them this time.",
+    scene:"assets/arena-night.jpg",loop:"assets/loop-night.mp4",lv:18,opponent:opponentObj(FINAL_OPPONENT)};
+}
+function hpBarHTML(hp,max){
+  var p=Math.max(0,Math.min(100,Math.round(hp/max*100)));
+  var cls=p<25?"low":p<55?"mid":"";
+  return '<div class="barwrap"><span class="tag">HP</span><div class="bar"><i class="'+cls+'" style="width:'+p+'%"></i></div></div>';
+}
+function battleMenuHTML(b,m,q,need){
+  if(b.answered){
+    return '<div class="menu single"><button class="mbtn primary" data-act="next">'+
+      (b.idx+1<b.queue.length?"Next question ▶":"Finish the encounter ▶")+'</button></div>';
+  }
+  if(b.menu==="fight"){
+    var opts=q.options.map(function(o,i){
+      return '<button class="mbtn" data-act="answer" data-id="'+i+'">'+
+        '<span class="letter">'+ "ABCD"[i]+'.</span> '+esc(o)+'</button>';
+    }).join("");
+    return '<div class="menu">'+opts+'<button class="mbtn" data-act="menu" data-id="main">← Back</button></div>';
+  }
+  if(b.menu==="bag"){
+    var rid=m.realm?m.realm.id:TOOLS[need].realm;
+    var items=BAG_ITEMS[rid].map(function(it){
+      var used=b.bagUsed[it.id];
+      return '<button class="mbtn" data-act="bag" data-id="'+it.id+'" '+(used?"disabled":"")+'>'+esc(it.name)+
+        '<small>'+esc(it.desc)+(used?" · used":"")+'</small></button>';
+    }).join("");
+    return '<div class="menu">'+items+'<button class="mbtn" data-act="menu" data-id="main">← Back</button></div>';
+  }
+  if(b.menu==="switch"){
+    var rows=Object.keys(TOOLS).map(function(id){
+      var t=TOOLS[id],active=id===b.tool;
+      var flag=id===need?" · right creature for this topic":
+        (t.realm!==TOOLS[need].realm?" · ⚠ wrong chapter — attacks resisted":" · same chapter, wrong topic — resisted");
+      return '<button class="mbtn" data-act="tool" data-id="'+id+'" '+(active?"disabled":"")+'>'+
+        '<img class="thumb" src="'+t.img+'" alt="">'+esc(t.name)+' Lv'+toolLevel(id)+
+        '<small>'+esc(t.sub)+' · '+(state.tools[id]?"caught ✓":"loaner")+flag+(active?" · already out":"")+'</small></button>';
+    }).join("");
+    return '<div class="menu">'+rows+'<button class="mbtn" data-act="menu" data-id="main">← Back</button></div>';
+  }
+  var party=Object.keys(TOOLS).map(function(id){return TOOLS[id].name.split(" — ")[0];}).join(", ");
+  return '<div class="menu">'+
+    '<button class="mbtn primary" data-act="menu" data-id="fight">⚔ FIGHT<small>'+esc(TOOL_MOVES[b.tool])+' — answer to strike the monster</small></button>'+
+    '<button class="mbtn" data-act="menu" data-id="bag">🎒 TOOL BAG<small>Assessment checks for this chapter</small></button>'+
+    '<button class="mbtn" data-act="menu" data-id="switch">🔁 SWITCH<small>Party: '+esc(party)+'</small></button>'+
+    '<button class="mbtn" data-act="retreat">🗺 RETREAT<small>Back to the route (party healed)</small></button></div>';
+}
+function renderBattle(){
+  var b=state.battle,m=battleMeta(),q=QMAP[b.queue[b.idx]];
+  var need=toolFor(q.number),needRealm=realm(TOOLS[need].realm),t=TOOLS[b.tool];
+  var severity=Math.round(b.bossHp/b.bossMax*100);
+  var gaugeName=m.realm?m.realm.gauge:needRealm.gauge;
+  var gaugeVal=Math.round((1-b.bossHp/b.bossMax)*100);
+  var textHTML;
+  if(b.feedback){
+    textHTML=b.feedback.html;
+  }else if(b.menu==="fight"){
+    textHTML='<div class="qmeta">'+esc(q.chapter)+' · '+esc(q.topic)+' · Q'+q.number+' · belongs to '+esc(needRealm.title)+'</div>'+
+      '<div class="stem">'+esc(q.stem)+'</div>'+
+      '<div style="margin-top:6px;font-size:14.5px">'+esc(t.name)+' uses <strong>'+esc(TOOL_MOVES[b.tool])+'</strong> — pick the answer that lands it. The wrong creature is resisted and solves nothing.</div>';
+  }else{
+    textHTML=b.text+'<div class="qmeta" style="margin-top:10px">'+esc(q.chapter)+' · '+esc(q.topic)+' · Question '+(b.idx+1)+' of '+b.queue.length+'</div>'+
+      '<div class="stem">'+esc(q.stem)+'</div>';
+  }
+  var particles="";
+  if(b.anim==="hit"||b.anim==="hurt"){
+    var pcols=b.anim==="hit"?["#ffb703","#b8f135","#8fe3ff","#ffffff"]:["#ff6b5e","#ffb703","#ffffff"];
+    for(var i=0;i<24;i++){
+      var ang=Math.random()*Math.PI*2,dist=50+Math.random()*110;
+      particles+='<span class="particle" style="'+(b.anim==="hit"?"right:16%;top:34%":"left:24%;bottom:30%")+
+        ';background:'+pcols[i%pcols.length]+';width:'+(6+i%7)+'px;height:'+(6+i%7)+'px'+
+        ';--dx:'+Math.round(Math.cos(ang)*dist)+'px;--dy:'+Math.round(Math.sin(ang)*dist-24)+'px"></span>';
+    }
+    particles+='<span class="projectile '+(b.anim==="hit"?"hit":"hurt")+'" aria-hidden="true"></span>';
+  }
+  var entering=b.showVs;
+  app.innerHTML='<div class="frame">'+
+    '<div class="story-head"><div><div class="chap">'+esc(m.title)+'</div>'+
+    '<h2>Question '+(b.idx+1)+' of '+b.queue.length+'</h2></div></div>'+
+    '<div class="screen'+(b.anim==="hurt"?" shake-screen":"")+'">'+loopMedia(m.loop,m.scene,m.title+" arena","screen-video")+
+    '<div class="platform plat-enemy"></div><div class="platform plat-player"></div>'+
+    '<div class="status enemy"><div class="nm"><span>'+esc(m.boss)+'</span><span class="lv">Lv'+m.lv+'</span></div>'+
+    '<span class="kind-tag">CONDITION MONSTER</span>'+hpBarHTML(b.bossHp,b.bossMax)+
+    '<div class="sub">'+esc(m.opponent.label)+' · severity '+b.bossHp+'/'+b.bossMax+' ('+severity+'%)</div></div>'+
+    '<div class="sprite enemy '+(b.anim==="hit"?"shake":b.anim==="hurt"?"lungeE":entering?"enterE":"bob")+'">'+
+    '<img src="'+m.opponent.img+'" alt="'+esc(m.opponent.alt)+'"></div>'+
+    '<div class="sprite trainer bob"><img src="'+m.img+'" alt="'+esc(m.alt)+'"></div>'+
+    '<div class="sprite player '+(b.anim==="hit"?"lungeP":b.anim==="hurt"||b.anim==="resist"?"shake":entering?"enterP":"bob")+'">'+
+    '<img src="'+t.img+'" alt="'+esc(t.alt)+'"></div>'+
+    '<div class="status player"><div class="nm"><span>'+esc(t.name)+' Lv'+toolLevel(b.tool)+'</span><span class="lv">HP '+b.playerHp+'/100</span></div>'+
+    '<span class="kind-tag treatment">YOUR '+(state.tools[b.tool]?"COLLECTED":"LOANER")+' CREATURE</span>'+hpBarHTML(b.playerHp,100)+
+    '<div class="serum"><div class="slabel"><span>'+esc(gaugeName.toUpperCase())+'</span><span>'+gaugeVal+'%</span></div>'+
+    '<div class="gauge"><div class="zone" style="left:55%;width:45%"></div><div class="needle" style="left:calc('+gaugeVal+'% - 2px)"></div></div></div>'+
+    '<div class="sub">'+esc(state.playerName)+' &amp; '+esc(m.guide)+' · streak '+state.streak+
+    (state.streak>=3?' <span class="combo">🔥 COMBO ×'+state.streak+'</span>':"")+'</div></div>'+
+    (b.floatTxt?'<div class="dmg-float'+(b.anim==="hurt"?" bad":"")+'" style="'+(b.anim==="hurt"?"left:18%;bottom:38%":"right:14%;top:26%")+'">'+esc(b.floatTxt)+'</div>':"")+
+    particles+
+    (b.showVs?'<div class="vs-banner"><div>'+esc(m.title.toUpperCase())+'<br><b>'+esc(m.guide.split(",")[0].toUpperCase())+' VS '+esc(m.boss.toUpperCase())+'</b></div></div>':"")+
+    '</div>'+
+    '<div class="textbox" id="textbox">'+textHTML+'</div>'+
+    battleMenuHTML(b,m,q,need)+'</div>';
+  b.showVs=false;b.anim="";b.floatTxt="";
+}
+function answer(i){
+  var b=state.battle,q=QMAP[b.queue[b.idx]],need=toolFor(q.number);
+  if(b.answered)return;
+  if(b.tool!==need){
+    var wrongRealm=TOOLS[b.tool].realm!==TOOLS[need].realm;
+    b.feedback={kind:"resist",html:"<strong>Resisted.</strong> "+esc(TOOLS[b.tool].name)+" cannot solve this — "+
+      (wrongRealm
+        ?"this is a "+esc(q.chapter)+" case and belongs to "+esc(realm(TOOLS[need].realm).title)+". SWITCH to that chapter’s creature and FIGHT again; no stamina lost."
+        :"same chapter, wrong creature for this topic. SWITCH creatures and FIGHT again; no stamina lost.")};
+    b.menu="main";b.anim="resist";b.floatTxt="RESISTED";
+    tone(160,.18,"square");renderBattle();renderTop();return;
+  }
+  b.answered=true;b.picked=i;b.menu="main";
+  var right=i===q.answer_index;
+  if(!state.seen[q.number]){
+    state.seen[q.number]=true;state.firstTotal++;
+    if(right)state.firstCorrect++;
+  }
+  if(right){
+    b.correct++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);
+    delete state.misses[q.number];
+    var dmg=20,bonus=state.streak>=3?5:0;
+    b.bossHp=Math.max(0,b.bossHp-dmg);
+    state.xp+=10+bonus;
+    state.toolXp=state.toolXp||{};
+    state.toolXp[need]=toolXpVal(need)+12;
+    b.anim="hit";b.floatTxt="-"+dmg+" severity";
+    tone(660,.12);setTimeout(function(){tone(880,.14);},90);
+    b.feedback={kind:"good",html:"<strong>Super effective — "+esc(TOOLS[need].name)+" used "+esc(TOOL_MOVES[need])+"!</strong> "+esc(q.rationale)+
+      (bonus?' <span class="meta">Streak bonus +'+bonus+' XP</span>':"")};
+  }else{
+    state.streak=0;state.misses[q.number]=true;
+    b.playerHp-=12;b.anim="hurt";b.floatTxt="-12 stamina";
+    tone(220,.2,"sawtooth");
+    var extra="";
+    if(b.playerHp<=0){b.playerHp=60;b.revived=true;extra=" <strong>Second wind:</strong> your preceptor covers you while you recover to 60 stamina — keep going.";}
+    b.feedback={kind:"bad",html:"<strong>Not yet — the monster is still standing.</strong> Correct answer: <strong>"+"ABCD"[q.answer_index]+". "+
+      esc(q.options[q.answer_index])+"</strong> — "+esc(q.rationale)+" Added to your miss bank."+extra};
+  }
+  renderBattle();renderTop();
+}
+function finishBattle(){
+  var b=state.battle,total=b.queue.length,pct=Math.round(b.correct/total*100);
+  var lines=[],badge=null,caught=[];
+  state.xp+=b.correct*2;
+  if(b.mode==="stage"){
+    var r=realm(b.meta.realmId),s=r.stages[b.meta.stageIdx];
+    state.done[r.id+":"+b.meta.stageIdx]=true;
+    stageTools(s).forEach(function(id){
+      if(!state.tools[id]){state.tools[id]=true;caught.push(id);
+        lines.push("Gotcha! <strong>"+esc(TOOLS[id].name)+"</strong> was caught — it joins your party, ready to send against condition monsters!");}
+    });
+    lines.push("Encounter cleared: <strong>"+esc(s.title)+"</strong> — field notes unlocked below.");
+  }
+  if(b.mode==="cold"&&pct>=70){badge=realm(b.meta.realmId).badge;state.badges[b.meta.realmId]=true;}
+  if(b.mode==="final"&&pct>=70){badge="Night-Shift Crown";state.badges.final=true;}
+  if(b.mode==="cold"&&pct<70)lines.push("Badge needs 70% on the cold check — clear a few encounters and run it again.");
+  if(b.mode==="final"&&pct<70)lines.push("The Crown needs 70% — retry the miss bank, then take the Night-Shift Final again.");
+  if(b.mode==="final")lines.push("Next, after the levels: the <strong>100-question League Exam</strong> in the exam hall.");
+  state.result={correct:b.correct,total:total,pct:pct,lines:lines,badge:badge,mode:b.mode,meta:b.meta,caught:caught};
+  state.screen="result";render();
+  if(pct>=70){confetti();fanfare();}
+}
+function renderResult(){
+  var r=state.result;
+  var nextBtn="";
+  if(r.mode==="stage"){
+    var rm=realm(r.meta.realmId);
+    if(r.meta.stageIdx+1<rm.stages.length)
+      nextBtn='<button class="btn primary" data-act="next-stage">Next encounter: '+esc(rm.stages[r.meta.stageIdx+1].title)+'</button>';
+    nextBtn+='<button class="btn" data-act="realm" data-id="'+rm.id+'">Back to the route</button>';
+  }
+  var catchScene="";
+  if(r.caught&&r.caught.length){
+    catchScene=r.caught.map(function(id){
+      var t=TOOLS[id];
+      return '<div class="catch-scene"><span class="catch-orb" aria-hidden="true"></span>'+
+        '<img src="'+t.img+'" alt="'+esc(t.alt)+'">'+
+        '<p><strong>'+esc(t.name)+'</strong> · Lv'+toolLevel(id)+'<br><span style="color:#5a6b60;font-weight:700">'+esc(t.sub)+'</span></p></div>';
+    }).join("");
+  }
+  var party=Object.keys(TOOLS).map(function(id,pi){
+    var t=TOOLS[id];
+    return '<img class="'+(state.tools[id]?"":"uncaught")+'" src="'+t.img+'" alt="'+esc(t.name)+(state.tools[id]?" — caught":" — not caught yet")+'" title="'+esc(t.name)+'" style="animation-delay:'+(pi*0.16)+'s">';
+  }).join("");
+  var notes="";
+  if(r.mode==="stage"){
+    var st=realm(r.meta.realmId).stages[r.meta.stageIdx];
+    notes='<article class="card field-notes"><div class="pad"><h3>Field Notes — '+esc(st.title)+'</h3>'+
+      '<p style="color:#5a6b60;font-weight:700"><strong>What this battle was teaching:</strong></p><ul class="learn-list">'+
+      st.learn.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>'+
+      '<p style="color:#5a6b60;font-weight:700;margin-top:10px">Say it cold: '+esc(st.sayAnswer)+'</p></div></article>';
+  }
+  app.innerHTML=(r.pct>=70?'<section class="wide-media" style="margin-top:0">'+
+    loopMedia("assets/loop-celebration.mp4","assets/celebration.webp","Painted trophy celebration with tool creatures, lanterns and fireworks","")+
+    '<div class="cap">The party celebrates<span>Confetti over the night-shift arena — then back to the route.</span></div></section>':"")+
+    '<section class="card result">'+
+    (r.badge?'<div class="badge" aria-hidden="true">✦</div><h2>'+esc(r.badge)+' earned</h2>'
+      :r.caught&&r.caught.length?'<h2>Gotcha — creature caught!</h2>':'<h2>Encounter complete</h2>')+
+    catchScene+
+    '<p class="lede">You answered <strong>'+r.correct+' of '+r.total+'</strong> correctly ('+r.pct+'%). '+
+    'Miss bank: '+missList().length+' · Level '+level()+' · '+state.xp+' XP · Creatures caught '+Object.keys(state.tools).length+'/9.</p>'+
+    (r.lines.length?'<p style="font-weight:700">'+r.lines.join("<br>")+'</p>':"")+
+    '<div class="party-celebrate" aria-label="Your party of nine creatures">'+party+'</div>'+
+    '<div class="actions" style="justify-content:center">'+nextBtn+
+    (r.mode==="final"?'<button class="btn primary" data-act="exam-intro">🎓 Take the 100-question League Exam</button>':"")+
+    (missList().length?'<button class="btn amber" data-act="retry">Retry miss bank ('+missList().length+')</button>':"")+
+    '<button class="btn" data-act="home">⌂ Main page</button></div></section>'+notes;
+}
+function renderDex(){
+  var cards=Object.keys(TOOLS).map(function(id){
+    var t=TOOLS[id],owned=state.tools[id],r=realm(t.realm);
+    var where=REALMS.reduce(function(acc,rr){
+      rr.stages.forEach(function(s,i){if(stageTools(s).indexOf(id)>=0)acc.push(rr.ch+" · "+s.title);});
+      return acc;
+    },[]).join("<br>");
+    return '<article class="dex-card'+(owned?"":" uncaught")+'"><img src="'+t.img+'" alt="'+esc(t.alt)+'" decoding="async">'+
+      '<div class="pad"><p class="meta">'+esc(r.ch)+' · '+esc(r.title)+'</p>'+
+      '<h3>'+(owned?esc(t.name)+' Lv'+toolLevel(id):"??? — not yet caught")+'</h3>'+
+      '<p class="muted small">'+esc(t.sub)+'<br>Signature move: <strong>'+esc(TOOL_MOVES[id])+'</strong>'+
+      (owned?'<br>XP '+(toolXpVal(id)%60)+'/60 to next level':'<br>Issued as a loaner until you clear its case.')+'</p>'+
+      '<p class="muted small"><strong>Catch it in:</strong><br>'+where+'</p></div></article>';
+  }).join("");
+  app.innerHTML='<div class="dex-head"><p class="kicker">ToolDex · collected tool creatures</p><h2>Your party of nine</h2>'+
+    '<p class="lede">Catch each chapter’s creatures by clearing their encounters, then send the right one against each condition monster. Wrong chapter or wrong topic — resisted.</p></div>'+
+    '<div class="dex-grid">'+cards+'</div>'+
+    '<div class="actions"><button class="btn" data-act="home">⌂ Main page</button></div>';
+}
+function formulaMastered(){
+  return FORMULAS.filter(function(f){return state.seen[f.q] && !state.misses[f.q];}).length;
+}
+function renderFormulas(){
+  var rows=FORMULAS.map(function(f){
+    var r=realm(f.realm), st=r.stages[f.stage];
+    var mastered=state.seen[f.q] && !state.misses[f.q];
+    var status=mastered?'<span class="done-tag">✓ mastered</span>'
+      :(state.misses[f.q]?'<span style="color:#b3261e;font-weight:900">in miss bank</span>':'<span style="color:#5a6b60;font-weight:700">not fought yet</span>');
+    return '<div class="formula-row'+(mastered?" done":"")+'"><div class="f-main">'+
+      '<div><strong>'+esc(f.name)+'</strong> · '+status+'</div>'+
+      '<div class="f-eq">'+esc(f.eq)+'</div>'+
+      '<div class="f-where">'+esc(r.title)+' · Case '+(f.stage+1)+': '+esc(st.title)+' · Q'+f.q+'</div></div>'+
+      '<button class="btn" data-act="formula-go" data-realm="'+f.realm+'" data-stage="'+f.stage+'">Work it</button></div>';
+  }).join("");
+  app.innerHTML='<div class="dex-head"><p class="kicker">Formula Rounds · coverage checklist</p><h2>Every formula, in its chapter</h2>'+
+    '<p class="lede">'+formulaMastered()+' of '+FORMULAS.length+' formula trials mastered (answered correctly and out of the miss bank). '+
+    'Each formula is taught in its case lesson and worked with that chapter\'s creature — tap “Work it” to jump to its case.</p></div>'+
+    '<div class="formula-list">'+rows+'</div>'+
+    '<div class="actions"><button class="btn" data-act="home">⌂ Main page</button></div>';
+}
+/* ================= 100-question League Exam =================
+   After the levels: stratified draw (Ch.40 x34, Ch.41 x33,
+   Ch.42 x33, formulas included), shuffled choices, flag +
+   navigator, no feedback until submit, full review. */
+var EXAM_BLUEPRINT = {"Ch. 40":34, "Ch. 41":33, "Ch. 42":33};
+function examElapsed(){
+  if(!state.exam) return 0;
+  return (state.exam.elapsedBase||0) + (Date.now()-(state.exam.startedAt||Date.now()))/1000;
+}
+function fmtClock(sec){
+  sec=Math.max(0,Math.floor(sec));
+  var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s2=sec%60;
+  return (h?h+":":"")+(m<10&&h?"0":"")+m+":"+(s2<10?"0":"")+s2;
+}
+function examAnsweredCount(){
+  return state.exam?state.exam.answers.filter(function(a){return a!==null;}).length:0;
+}
+function examFlaggedCount(){
+  return state.exam?Object.keys(state.exam.flags).filter(function(k){return state.exam.flags[k];}).length:0;
+}
+function startExam(){
+  var queue=[];
+  Object.keys(EXAM_BLUEPRINT).forEach(function(ch){
+    var pool=QUESTIONS.filter(function(q){return q.chapter===ch;});
+    var misses=shuffle(pool.filter(function(q){return state.misses[q.number];}));
+    var rest=shuffle(pool.filter(function(q){return !state.misses[q.number];}));
+    queue=queue.concat(misses.concat(rest).slice(0,EXAM_BLUEPRINT[ch]));
+  });
+  queue=shuffle(queue).map(function(q){
+    return {n:q.number, opts:shuffle([0,1,2,3])};
+  });
+  state.exam={queue:queue, answers:queue.map(function(){return null;}),
+    flags:{}, idx:0, elapsedBase:0, startedAt:Date.now()};
+  state.examNav=false; state.examConfirm=false;
+  state.screen="exam"; tone(660,.1); render();
+}
+function renderExamIntro(){
+  var answered=examAnsweredCount();
+  app.innerHTML='<div class="frame">'+
+    '<div class="story-head"><div><div class="chap">League Exam · after the levels</div>'+
+    '<h2>The 100-Question Exam</h2></div>'+
+    '<div class="story-dots"><span>'+(state.examBest!==null?"Best "+state.examBest+"%":"Not attempted yet")+'</span></div></div>'+
+    '<div class="screen">'+loopMedia("assets/loop-exam.mp4","assets/exam-hall.webp","Painted moonlit exam hall with desks, oxygen cylinders and a round moon window","screen-video")+
+    '<div class="platform plat-enemy"></div><div class="platform plat-player"></div>'+
+    '<div class="sprite enemy enterE"><img src="'+EXAM_GUARDIAN.img+'" alt="'+esc(EXAM_GUARDIAN.alt)+'"></div>'+
+    '<div class="sprite trainer bob"><img src="assets/char-charge.webp" alt="'+esc(FINAL_OPPONENT[2])+'"></div>'+
+    '<div class="sprite player enterP"><img src="'+TOOLS.hfnc.img+'" alt="'+esc(TOOLS.hfnc.alt)+'"></div>'+
+    '<div class="status enemy"><div class="nm"><span>Exam Guardian</span><span class="lv">Lv40</span></div>'+
+    '<span class="kind-tag">100 QUESTIONS</span>'+
+    '<div class="sub">Ch. 40 ×34 · Ch. 41 ×33 · Ch. 42 ×33 · formulas included</div></div>'+
+    '</div>'+
+    '<div class="dialogue"><span class="speaker">Night-shift charge RT — proctor</span><br>'+
+    '<strong>'+esc(state.playerName)+', pencils down until I say go.</strong> This is the exam form of the whole league: '+
+    '100 questions, choices shuffled, <strong>no answers revealed until you submit</strong>. '+
+    'Flag anything you want to revisit, jump with the navigator, and take a break whenever — your paper saves on this device. '+
+    'Pass at <strong>70%</strong> to earn the League Exam Badge.</div>'+
+    '<div class="blueprint">'+
+    '<div><b>34</b>Chapter 40 — aerosol therapy</div>'+
+    '<div><b>33</b>Chapter 41 — medical gases</div>'+
+    '<div><b>33</b>Chapter 42 — oxygen therapy</div>'+
+    '<div><b>70%</b>Pass mark · full review after</div></div>'+
+    (state.exam
+      ? '<div class="note" style="margin-top:14px"><strong>Exam in progress:</strong> '+answered+'/100 answered, '+
+        examFlaggedCount()+' flagged, '+fmtClock(examElapsed())+' on the clock. Resume it, or start a fresh paper.</div>'
+      : "")+
+    '<div class="menu">'+
+    (state.exam
+      ? '<button class="mbtn primary" data-act="exam-resume">▶ Resume exam<small>'+answered+'/100 answered · question '+(state.exam.idx+1)+' of 100</small></button>'+
+        '<button class="mbtn" data-act="exam-start">↺ Start a fresh paper<small>Discards the in-progress exam and draws 100 new questions</small></button>'
+      : '<button class="mbtn primary" data-act="exam-start">🎓 Begin the exam<small>100 questions · miss bank drawn first in each chapter</small></button>'+
+        '<button class="mbtn" data-act="home">← Back to the levels<small>Warm up on a route first</small></button>')+
+    '</div></div>';
+}
+var examClockTimer=null;
+function renderExam(){
+  if(!state.exam){state.screen="examIntro";renderExamIntro();return;}
+  var ex=state.exam, item=ex.queue[ex.idx], q=QMAP[item.n];
+  var answered=examAnsweredCount(), flagged=examFlaggedCount();
+  var opts=item.opts.map(function(orig,i){
+    var sel=ex.answers[ex.idx]===orig;
+    return '<button class="mbtn'+(sel?" selected-opt":"")+'" data-act="exam-answer" data-id="'+orig+'" aria-pressed="'+sel+'">'+
+      '<span class="letter">'+"ABCD"[i]+'.</span> '+esc(q.options[orig])+(sel?" ✓":"")+'</button>';
+  }).join("");
+  var nav="";
+  if(state.examNav){
+    nav='<div class="exam-nav" role="group" aria-label="Question navigator">'+ex.queue.map(function(it,i){
+      var cls=(ex.answers[i]!==null?"answered":"")+(i===ex.idx?" current":"")+(ex.flags[i]?" flagged":"");
+      return '<button class="'+cls+'" data-act="exam-goto" data-id="'+i+'" aria-label="Question '+(i+1)+
+        (ex.answers[i]!==null?", answered":", unanswered")+(ex.flags[i]?", flagged":"")+'">'+(i+1)+'</button>';
+    }).join("")+'</div>';
+  }
+  var confirm="";
+  if(state.examConfirm){
+    var un=100-answered;
+    confirm='<div class="exam-confirm" role="alertdialog" aria-label="Confirm submission">'+
+      '<strong>Submit your paper?</strong> '+
+      (un?un+' question'+(un===1?" is":"s are")+' still unanswered. ':"All 100 answered. ")+
+      (flagged?flagged+' flagged for review. ':"")+
+      'Once submitted, every answer is marked and explained.'+
+      '<div class="actions"><button class="btn primary" data-act="exam-submit">Submit the exam</button>'+
+      '<button class="btn" data-act="exam-keep">Keep working</button></div></div>';
+  }
+  app.innerHTML='<div class="frame">'+
+    '<div class="story-head"><div><div class="chap">League Exam · '+esc(q.chapter)+' · question '+(ex.idx+1)+' of 100</div>'+
+    '<h2>Question '+(ex.idx+1)+' <span style="color:#a9d8c2;font-size:.62em">/ 100</span></h2></div>'+
+    '<div class="story-dots"><span id="exam-clock">⏱ '+fmtClock(examElapsed())+'</span></div></div>'+
+    '<div class="exam-progress" aria-hidden="true"><i style="width:'+answered+'%"></i></div>'+
+    '<div class="exam-head">'+
+    '<span class="chip">'+answered+'/100 answered</span>'+
+    '<span class="chip">⚑ '+flagged+' flagged</span>'+
+    '<span class="chip">'+esc(q.chapter)+'</span>'+
+    (state.examBest!==null?'<span class="chip">Best '+state.examBest+'%</span>':"")+
+    '</div>'+
+    '<article class="exam-card-paper"><p class="meta">'+esc(q.chapter)+' · '+esc(q.topic)+'</p>'+
+    '<div class="stem">'+esc(q.stem)+'</div>'+
+    '<p class="muted" style="color:#5a6b60;font-weight:700;margin:4px 0 0">Choose one. Nothing is marked until you submit the whole paper.</p></article>'+
+    '<div class="menu" style="margin-top:12px">'+opts+'</div>'+
+    '<div class="menu">'+
+    '<button class="mbtn" data-act="exam-prev" '+(ex.idx===0?"disabled":"")+'>← Previous</button>'+
+    '<button class="mbtn'+(ex.flags[ex.idx]?" amber":"")+'" data-act="exam-flag" aria-pressed="'+!!ex.flags[ex.idx]+'">'+
+      (ex.flags[ex.idx]?"⚑ Flagged — tap to unflag":"⚑ Flag for review")+'</button>'+
+    '<button class="mbtn" data-act="exam-nav-toggle" aria-expanded="'+state.examNav+'">🧭 Navigator<small>Jump to any of the 100 questions</small></button>'+
+    (ex.idx<99
+      ? '<button class="mbtn primary" data-act="exam-next">Next question ▶</button>'
+      : '<button class="mbtn primary" data-act="exam-finish">Finish &amp; submit ▶</button>')+
+    '</div>'+confirm+nav+
+    '<div class="actions">'+
+    '<button class="btn amber" data-act="exam-finish">Submit exam ('+answered+'/100 answered)</button>'+
+    '<button class="btn ghost" data-act="exam-exit">Save &amp; exit — resume later</button>'+
+    '</div></div>';
+  if(examClockTimer)clearInterval(examClockTimer);
+  examClockTimer=setInterval(function(){
+    var el=document.getElementById("exam-clock");
+    if(!el||state.screen!=="exam"){clearInterval(examClockTimer);examClockTimer=null;return;}
+    el.textContent="⏱ "+fmtClock(examElapsed());
+  },1000);
+}
+function submitExam(){
+  var ex=state.exam; if(!ex)return;
+  var correct=0, byChapter={}, byTopic={}, wrong=[];
+  ex.queue.forEach(function(item,i){
+    var q=QMAP[item.n], picked=ex.answers[i], right=picked===q.answer_index;
+    if(right)correct++; else wrong.push(i);
+    byChapter[q.chapter]=byChapter[q.chapter]||{right:0,total:0};
+    byChapter[q.chapter].total++; if(right)byChapter[q.chapter].right++;
+    byTopic[q.topic]=byTopic[q.topic]||{right:0,total:0};
+    byTopic[q.topic].total++; if(right)byTopic[q.topic].right++;
+    if(!state.seen[q.number]){state.seen[q.number]=true;state.firstTotal++;if(right)state.firstCorrect++;}
+    if(right){delete state.misses[q.number];
+      var need=toolFor(q.number); state.toolXp=state.toolXp||{};
+      state.toolXp[need]=toolXpVal(need)+4;
+    }else state.misses[q.number]=true;
+  });
+  var pct=correct; /* out of 100 */
+  var xpEarned=correct*5+(pct>=70?100:0);
+  state.xp+=xpEarned;
+  state.examAttempts=(state.examAttempts||0)+1;
+  if(state.examBest===null||pct>state.examBest)state.examBest=pct;
+  var elapsed=Math.round(examElapsed());
+  state.examLast={pct:pct,correct:correct,elapsed:elapsed};
+  if(pct>=70)state.badges.exam=true;
+  state.examResult={queue:ex.queue,answers:ex.answers,correct:correct,pct:pct,
+    byChapter:byChapter,byTopic:byTopic,wrong:wrong,elapsed:elapsed,
+    xpEarned:xpEarned,filter:wrong.length?"wrong":"all"};
+  state.exam=null; state.examConfirm=false; state.examNav=false;
+  state.screen="examResult"; render();
+  if(pct>=70){confetti();fanfare();}else tone(220,.25,"sawtooth");
+}
+function renderExamResult(){
+  var r=state.examResult;
+  if(!r){state.screen="examIntro";renderExamIntro();return;}
+  var pass=r.pct>=70;
+  var chapters=Object.keys(EXAM_BLUEPRINT).map(function(ch){
+    var c=r.byChapter[ch]||{right:0,total:0};
+    var pc=c.total?Math.round(c.right/c.total*100):0;
+    return '<div class="chapter-bar"><span>'+esc(ch)+'</span>'+
+      '<div class="bar"><i class="'+(pc<55?"low":pc<70?"mid":"")+'" style="width:'+pc+'%"></i></div>'+
+      '<span>'+c.right+'/'+c.total+' · '+pc+'%</span></div>';
+  }).join("");
+  var weak=Object.keys(r.byTopic).map(function(t){
+    var c=r.byTopic[t]; return {topic:t,right:c.right,total:c.total,wrong:c.total-c.right};
+  }).filter(function(x){return x.wrong>0;})
+    .sort(function(a,b){return b.wrong-a.wrong||a.right/a.total-b.right/b.total;}).slice(0,6);
+  var weakHTML=weak.length
+    ? '<p style="font-weight:900;margin:14px 0 0">Revisit these topics first:</p><div class="weak-list">'+
+      weak.map(function(x){return '<span class="chip">'+esc(x.topic)+' · '+x.right+'/'+x.total+'</span>';}).join("")+'</div>'
+    : '<p style="font-weight:900;margin:14px 0 0">A clean sweep — every topic correct.</p>';
+  var reviewIdx=r.filter==="wrong"?r.wrong:r.queue.map(function(_,i){return i;});
+  var review=reviewIdx.map(function(i){
+    var item=r.queue[i], q=QMAP[item.n], picked=r.answers[i], right=picked===q.answer_index;
+    var yourLetter=picked===null?"—":"ABCD"[item.opts.indexOf(picked)];
+    var rightLetter="ABCD"[item.opts.indexOf(q.answer_index)];
+    return '<article class="review-item '+(right?"right":"wrong")+'">'+
+      '<p class="meta">Question '+(i+1)+' of 100 · '+esc(q.chapter)+' · '+esc(q.topic)+' · '+(right?"✓ correct":"✗ missed")+'</p>'+
+      '<div class="stem">'+esc(q.stem)+'</div>'+
+      '<p>Your answer: <strong>'+yourLetter+'. '+(picked===null?"(blank)":esc(q.options[picked]))+'</strong>'+
+      (right?"":'<br>Correct answer: <strong>'+rightLetter+'. '+esc(q.options[q.answer_index])+'</strong>')+'</p>'+
+      '<p style="color:#41534a">'+esc(q.rationale)+'</p></article>';
+  }).join("");
+  app.innerHTML=
+    '<section class="wide-media" style="margin-top:0">'+
+    (pass
+      ? loopMedia("assets/loop-celebration.mp4","assets/celebration.webp","Painted trophy celebration with tool creatures, lanterns and fireworks","")
+      : loopMedia("assets/loop-exam.mp4","assets/exam-hall.webp","Painted moonlit exam hall with desks, oxygen cylinders and a round moon window",""))+
+    '<div class="cap">'+(pass?"The Exam Guardian bows — badge earned":"The Guardian keeps the badge — this time")+
+    '<span>'+(pass?"Confetti over the arena. The league is yours.":"Review the misses below, clear the miss bank, and sit it again.")+'</span></div></section>'+
+    '<section class="card result">'+
+    (pass?'<div class="badge" aria-hidden="true">🎓</div><h2>League Exam Badge earned</h2>':'<h2>Exam submitted</h2>')+
+    '<div class="score-big">'+r.correct+' / 100</div>'+
+    '<p class="lede"><strong>'+r.pct+'%</strong> — '+(pass?"a pass":"below the 70% pass mark")+
+    ' · time '+fmtClock(r.elapsed)+' · +'+r.xpEarned+' XP'+
+    (state.examBest!==null?' · best '+state.examBest+'%':"")+
+    ' · attempt '+state.examAttempts+'<br>Miss bank now holds '+missList().length+' question'+(missList().length===1?"":"s")+'.</p>'+
+    '<div style="max-width:560px;margin:16px auto 0">'+chapters+'</div>'+weakHTML+
+    '<div class="party-celebrate" aria-label="Your party of nine creatures">'+
+    Object.keys(TOOLS).map(function(id,pi){
+      var t=TOOLS[id];
+      return '<img class="'+(state.tools[id]?"":"uncaught")+'" src="'+t.img+'" alt="'+esc(t.name)+'" style="animation-delay:'+(pi*0.16)+'s">';
+    }).join("")+'</div>'+
+    '<div class="actions" style="justify-content:center">'+
+    '<button class="btn primary" data-act="exam-start">↺ Retake — new 100 questions</button>'+
+    (missList().length?'<button class="btn amber" data-act="retry">Retry miss bank ('+missList().length+')</button>':"")+
+    '<button class="btn" data-act="home">⌂ Main page</button></div></section>'+
+    '<h2 class="sec-title">Paper review</h2>'+
+    '<div class="menu"><button class="mbtn'+(r.filter==="wrong"?" primary":"")+'" data-act="exam-filter" data-id="wrong">Missed only ('+r.wrong.length+')</button>'+
+    '<button class="mbtn'+(r.filter==="all"?" primary":"")+'" data-act="exam-filter" data-id="all">All 100 questions</button></div>'+
+    (review||'<p class="muted" style="text-align:center;margin-top:16px">Nothing missed — a perfect paper.</p>');
+}
+
+document.addEventListener("click",function(ev){
+  if(state.sound&&AC)startMusic();
+  var el=ev.target.closest("[data-act]");if(!el)return;
+  var act=el.getAttribute("data-act"),id=el.getAttribute("data-id");
+  if(act==="pick"){state.pick=id;tone(600,.08);render();}
+  else if(act==="start"){
+    tone(660,.1);
+    if(state.pick==="exam"){state.screen=state.exam?"exam":"examIntro";render();}
+    else if(state.pick==="final"){
+      var misses0=shuffle(missList());
+      var rest0=shuffle(QUESTIONS.map(function(q){return q.number;}).filter(function(n){return !state.misses[n];}));
+      startBattle("final",misses0.concat(rest0).slice(0,20),{});
+    }else{
+      state.realmId=state.pick||"mistral";state.screen="realm";render();
+    }
+  }
+  else if(act==="dex"){state.screen="dex";render();}
+  else if(act==="formulas"){state.screen="formulas";render();}
+  else if(act==="formula-go"){state.realmId=el.getAttribute("data-realm");state.stageIdx=Number(el.getAttribute("data-stage"));state.phase="learn";state.storyPage=0;state.sayRevealed=false;state.screen="stage";render();}
+  else if(act==="home"){state.screen="home";state.resetArmed=false;render();}
+  else if(act==="sound"){
+    state.sound=!state.sound;
+    if(state.sound){tone(660,.1);startMusic();}else stopMusic();
+    renderTop();
+  }
+  else if(act==="name"){var v=document.getElementById("pname").value.trim();if(v)state.playerName=v.slice(0,24);render();}
+  else if(act==="reset"){
+    if(!state.resetArmed){state.resetArmed=true;render();}
+    else{var keep=state.playerName;
+      state={screen:"home",realmId:null,stageIdx:0,phase:"learn",storyPage:0,pick:"mistral",playerName:keep,sound:state.sound,resetArmed:false,
+        xp:0,streak:0,bestStreak:0,firstCorrect:0,firstTotal:0,done:{},badges:{},tools:{},toolXp:{},misses:{},seen:{},battle:null,sayRevealed:false,
+        exam:null,examBest:null,examAttempts:0,examLast:null,examResult:null,examNav:false,examConfirm:false};
+      render();}
+  }
+  else if(act==="realm"){state.realmId=id;state.pick=id;state.screen="realm";render();}
+  else if(act==="stage"){state.stageIdx=Number(id);state.phase="learn";state.storyPage=0;state.sayRevealed=false;state.screen="stage";render();}
+  else if(act==="story-next"){state.storyPage=(state.storyPage||0)+1;tone(600,.07);render();}
+  else if(act==="to-say"){state.phase="say";state.sayRevealed=false;render();}
+  else if(act==="to-learn"){state.phase="learn";state.storyPage=0;render();}
+  else if(act==="reveal"){state.sayRevealed=true;render();}
+  else if(act==="to-battle"){
+    var r=realm(state.realmId),s=r.stages[state.stageIdx];
+    startBattle("stage",s.qs.slice(),{realmId:r.id,stageIdx:state.stageIdx});
+  }
+  else if(act==="cold"){
+    var r2=realm(state.realmId);
+    var pool=r2.stages.reduce(function(a,s){return a.concat(s.qs);},[]);
+    startBattle("cold",shuffle(pool).slice(0,8),{realmId:r2.id});
+  }
+  else if(act==="final"){
+    var misses=shuffle(missList());
+    var rest=shuffle(QUESTIONS.map(function(q){return q.number;}).filter(function(n){return !state.misses[n];}));
+    startBattle("final",misses.concat(rest).slice(0,20),{});
+  }
+  else if(act==="retry"){if(missList().length)startBattle("retry",shuffle(missList()),{});}
+  else if(act==="menu"){
+    if(state.battle&&!state.battle.answered){
+      state.battle.menu=id;state.battle.feedback=null;tone(600,.07);renderBattle();
+    }
+  }
+  else if(act==="bag"){
+    var b=state.battle;
+    if(b&&!b.answered&&!b.bagUsed[id]){
+      b.bagUsed[id]=true;
+      var m=battleMeta(),rid=m.realm?m.realm.id:TOOLS[toolFor(b.queue[b.idx])].realm;
+      var item=BAG_ITEMS[rid].filter(function(x){return x.id===id;})[0];
+      b.playerHp=Math.min(100,b.playerHp+12);
+      b.menu="main";b.feedback=null;
+      b.text="<strong>"+esc(item.name)+"</strong> — "+esc(item.desc.replace(" · +12 stamina",""))+". Stamina restored to "+b.playerHp+"/100. Now FIGHT with the right creature.";
+      tone(740,.1);renderBattle();renderTop();
+    }
+  }
+  else if(act==="retreat"){
+    var bb=state.battle;
+    if(bb&&bb.mode==="stage"){state.realmId=bb.meta.realmId;state.screen="realm";}
+    else if(bb&&bb.mode==="cold"){state.realmId=bb.meta.realmId;state.screen="realm";}
+    else state.screen="home";
+    state.battle=null;render();
+  }
+  else if(act==="tool"){
+    if(state.battle&&!state.battle.answered){
+      state.battle.tool=id;state.battle.menu="main";state.battle.feedback=null;
+      state.battle.text="<strong>Go! "+esc(TOOLS[id].name)+"!</strong> "+esc(TOOLS[id].sub)+
+        (state.tools[id]?"":" (loaner — clear its case to catch it)")+".";
+      tone(600,.08);renderBattle();
+    }
+  }
+  else if(act==="answer"){answer(Number(id));}
+  else if(act==="next"){
+    var b2=state.battle;
+    if(b2.idx+1<b2.queue.length){
+      b2.idx++;b2.answered=false;b2.picked=null;b2.feedback=null;b2.menu="main";
+      if(b2.mode==="stage")b2.tool=toolFor(b2.queue[b2.idx]);
+      var m2=battleMeta();
+      b2.text="Next monster: <strong>"+esc(m2.boss)+"</strong> ("+esc(m2.opponent.label)+"). "+
+        "<strong>"+esc(TOOLS[b2.tool].name)+"</strong> is out — SWITCH if the chapter or topic changed.";
+      render();
+    }
+    else finishBattle();
+  }
+  else if(act==="exam-intro"){state.screen="examIntro";tone(600,.07);render();}
+  else if(act==="exam-start"){startExam();}
+  else if(act==="exam-resume"){if(state.exam){state.screen="exam";render();}else{state.screen="examIntro";render();}}
+  else if(act==="exam-exit"){state.screen="home";render();}
+  else if(act==="exam-answer"){
+    if(state.exam){
+      var wasNull=state.exam.answers[state.exam.idx]===null;
+      var atIdx=state.exam.idx;
+      state.exam.answers[atIdx]=Number(id); state.examConfirm=false; tone(600,.06); render();
+      if(wasNull&&atIdx<99){
+        setTimeout(function(){
+          if(state.screen==="exam"&&state.exam&&state.exam.idx===atIdx){
+            state.exam.idx=atIdx+1; render();
+          }
+        },240);
+      }
+    }
+  }
+  else if(act==="exam-prev"){if(state.exam&&state.exam.idx>0){state.exam.idx--;state.examConfirm=false;render();}}
+  else if(act==="exam-next"){if(state.exam&&state.exam.idx<99){state.exam.idx++;state.examConfirm=false;render();}}
+  else if(act==="exam-goto"){if(state.exam){state.exam.idx=Math.max(0,Math.min(99,Number(id)||0));state.examConfirm=false;render();}}
+  else if(act==="exam-flag"){
+    if(state.exam){
+      if(state.exam.flags[state.exam.idx])delete state.exam.flags[state.exam.idx];
+      else state.exam.flags[state.exam.idx]=true;
+      tone(740,.07);render();
+    }
+  }
+  else if(act==="exam-nav-toggle"){state.examNav=!state.examNav;render();}
+  else if(act==="exam-finish"){
+    if(state.exam){
+      if(examAnsweredCount()===100&&examFlaggedCount()===0)submitExam();
+      else{state.examConfirm=true;render();
+        var c=document.querySelector(".exam-confirm");
+        if(c)c.scrollIntoView({behavior:REDUCED_MOTION?"auto":"smooth",block:"center"});}
+    }
+  }
+  else if(act==="exam-keep"){state.examConfirm=false;render();}
+  else if(act==="exam-submit"){submitExam();}
+  else if(act==="exam-filter"){if(state.examResult){state.examResult.filter=id;render();}}
+  else if(act==="next-stage"){
+    state.realmId=state.result.meta.realmId;state.stageIdx=state.result.meta.stageIdx+1;
+    state.phase="learn";state.storyPage=0;state.sayRevealed=false;state.screen="stage";render();
+  }
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.target&&(ev.target.tagName==="INPUT"||ev.target.tagName==="TEXTAREA"))return;
+  var n=Number(ev.key);
+  if(n>=1&&n<=4){
+    var btns=[].slice.call(document.querySelectorAll(".menu .mbtn:not(:disabled)"));
+    if(btns[n-1])btns[n-1].click();
+  }
+});
+render();
+</script>
+</body>
+</html>
